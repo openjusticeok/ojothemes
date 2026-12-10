@@ -14,8 +14,6 @@
   }
 
   # Set up showtext
-  # Roboto Condensed is still used by the tok theme
-  sysfonts::font_add_google("Roboto Condensed")
   sysfonts::font_add_google("Source Sans 3")
   showtext::showtext_auto()
 

@@ -13,7 +13,7 @@ ojo_set_theme(
 )
 }
 \arguments{
-\item{theme}{The theme you wish to use. Options are "opi" or "tok".}
+\item{theme}{The theme you wish to use. Currently only "opi" is available.}
 
 \item{base_size}{The base font size for the theme. All fonts are relative to
 this value.}

@@ -3,7 +3,7 @@
 #' \code{ojo_set_theme} provides a [ggplot2] theme formatted according to the
 #' Oklahoma Policy Institute style guide, with sensible defaults.
 #'
-#' @param theme The theme you wish to use. Options are "opi" or "tok".
+#' @param theme The theme you wish to use. Currently only "opi" is available.
 #' @param base_size The base font size for the theme. All fonts are relative to
 #' this value.
 #' @param base_line_size The base line size for the theme. All line sizes are
@@ -20,30 +20,16 @@ ojo_set_theme <- function(theme = "opi",
                           base_rect_size = 0.5,
                           scale = "continuous") {
 
-  list_themes <- c("opi", "tok")
-  rlang::arg_match(theme, list_themes)
+  rlang::arg_match(theme, "opi")
 
-  if(theme == "opi"){
-    ggplot2::theme_set(theme_opi_base(base_size = base_size,
-                                       base_family = "Source Sans 3",
-                                       base_line_size = base_line_size,
-                                       base_rect_size = base_rect_size))
+  ggplot2::theme_set(theme_opi_base(base_size = base_size,
+                                    base_family = "Source Sans 3",
+                                    base_line_size = base_line_size,
+                                    base_rect_size = base_rect_size))
 
-    base_family <- "Source Sans 3"
-    default_color <- ojothemes::opi_blue
-    default_palette <- ojothemes::palette_opi_main
-
-  } else if (theme == "tok") {
-    ggplot2::theme_set(theme_tok_base(base_size = base_size,
-                                      base_family = "Roboto Condensed",
-                                      base_line_size = base_line_size,
-                                      base_rect_size = base_rect_size))
-
-    base_family <- "Roboto Condensed"
-    default_color <- ojothemes::tok_blue
-    default_palette <- ojothemes::palette_opi_main
-
-  }
+  base_family <- "Source Sans 3"
+  default_color <- ojothemes::opi_blue
+  default_palette <- ojothemes::palette_opi_main
 
   # add base_family font to text and label geoms ---------------------------
   ggplot2::update_geom_defaults("text", list(family = base_family))

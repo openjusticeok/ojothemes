@@ -1,5 +1,5 @@
 {
-  description = "ojothemes — OPI/TOK themes for ggplot2 and gt (R package)";
+  description = "ojothemes — OPI themes for ggplot2 and gt (R package)";
 
   inputs = {
     nixpkgs.url = "github:rstats-on-nix/nixpkgs/r-daily";

@@ -70,27 +70,3 @@ opi_yellow_light <- colorspace::lighten(opi_yellow, amount = 0.99)
 #'
 #' @export
 opi_yellow_palette <- colorRampPalette(c(opi_yellow_light, opi_yellow))
-
-#' @title TOK main palette
-#' @name palette_tok_main
-#' @export
-palette_tok_main <- c(
-  "#407fc1", # Blue
-  "#ec2a28", # Red
-  "#febf66", # Bright Yellow
-  "#2c9381", # Green
-  "#dd8000", # Orange
-  "#533191", # Purple
-  "#4198af", # Turquoise
-  "#e26275", # Pink
-  "#b9cd95", # Light Green
-  "#a99bbc" # Light Purple
-)
-
-#' TOK Blue
-#' @title TOK Blue
-#' @name tok_blue
-#' @export
-tok_blue <- "#407fc1"
-
-
