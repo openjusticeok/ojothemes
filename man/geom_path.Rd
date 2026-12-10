@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_path}
 \alias{geom_path}
-\title{geom_path in the Open Justice Oklahoma style}
+\title{geom_path in the OK Policy style}
 \usage{
 geom_path(mapping = NULL, size = 1, ...)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_bar}
 \alias{geom_bar}
-\title{geom_bar in the Open Justice Oklahoma style}
+\title{geom_bar in the OK Policy style}
 \usage{
 geom_bar(mapping = NULL, width = 0.7, ...)
 }

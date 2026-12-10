@@ -2,7 +2,7 @@
 % Please edit documentation in R/ojo_labs.R
 \name{ojo_labs}
 \alias{ojo_labs}
-\title{OJO ggplot labels with defaults}
+\title{ggplot labels with defaults}
 \usage{
 ojo_labs(..., analyst_name = NA, source = NA)
 }

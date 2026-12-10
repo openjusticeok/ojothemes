@@ -81,17 +81,17 @@ p1 + theme_okpi()
 
 This applies not just the theme / fonts, but the color / fill scales as well. If you want just the theme without the scales, you can do `p1 + theme_okpi_base()`.
 
-The second way of applying a theme is by using `ojothemes::ojo_set_theme()`. This is probably going to be the most common way of doing things, since we're rarely going to want to use multiple themes in the same script / document / etc. Let's try that same graph in the "ojo" theme this time:
+The second way of applying a theme is by using `ojothemes::ojo_set_theme()`. This is probably going to be the most common way of doing things, since we're rarely going to want to use multiple themes in the same script / document / etc. Let's try that same graph in the "okpi" theme this time:
 
 ```{r set_theme_okpi}
-ojo_set_theme(theme = "ojo")
+ojo_set_theme(theme = "okpi")
 
 p1
 ```
 
 ## Themes for `gt` tables
 
-This package also has built in themes for tables made with `gt`. You can use these by replacing the normal `gt()` function with one of our themed wrappers (currently `gt_okpi()` and `gt_ojo()`). These have built in arguments for customization:
+This package also has built in themes for tables made with `gt`. You can use these by replacing the normal `gt()` function with one of our themed wrappers (currently `gt_okpi()`). These have built in arguments for customization:
 
   * `source` and `analyst_name` (which work just like the `ojo_labs()` function for ggplots)
   * `title` and `subtitle` (self explanatory)
@@ -112,20 +112,6 @@ data |>
 data |>
   count(race) |>
   gt_okpi(
-    title = "OCDC Bookings by Race",
-    subtitle = "January 2024 - October 2024",
-    source = "ocdc",
-    analyst_name = "Andrew Bell",
-    format_cols = TRUE
-  )
-```
-
-...and finally, here's `gt_ojo()`:
-
-```{r gt_ojo}
-data |>
-  count(race) |>
-  gt_ojo(
     title = "OCDC Bookings by Race",
     subtitle = "January 2024 - October 2024",
     source = "ocdc",

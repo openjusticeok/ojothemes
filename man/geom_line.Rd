@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_line}
 \alias{geom_line}
-\title{geom_line in the Open Justice Oklahoma style}
+\title{geom_line in the OK Policy style}
 \usage{
 geom_line(mapping = NULL, linewidth = 1.5, ...)
 }

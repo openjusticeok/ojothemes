@@ -1,4 +1,4 @@
-#' OJO source text
+#' Source text
 #' @description
 #' A function to construct the "Source:" note text
 #'
@@ -23,7 +23,7 @@ ojo_source_text <- function(source = NA) {
   return(source_text)
 }
 
-#' OJO analyst name text
+#' Analyst name text
 #' @description
 #' A function to construct the analyst credit text
 #'
@@ -40,7 +40,7 @@ ojo_analyst_name_text <- function(analyst_name = NA) {
   return(analyst_name_text)
 }
 
-#' OJO caption text
+#' Caption text
 #' @description
 #' Creates the text for a caption to add to ggplots and gt tables, including consistent default "source: " statements.
 #'
@@ -61,7 +61,7 @@ ojo_make_caption <- function(analyst_name = NA,
   return(caption)
 }
 
-#' OJO ggplot labels with defaults
+#' ggplot labels with defaults
 #' @description
 #' Wrapper for ggplot2::labs() with consistent defaults.
 #'
@@ -85,7 +85,7 @@ ojo_labs <- function (...,
 
 }
 
-#' OJO gt caption / source note with defaults
+#' gt caption / source note with defaults
 #' @description
 #' Wrapper for gt::tab_source_note() and gt::tab_footnote() with consistent defaults.
 #'

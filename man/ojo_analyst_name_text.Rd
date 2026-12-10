@@ -2,7 +2,7 @@
 % Please edit documentation in R/ojo_labs.R
 \name{ojo_analyst_name_text}
 \alias{ojo_analyst_name_text}
-\title{OJO analyst name text}
+\title{Analyst name text}
 \usage{
 ojo_analyst_name_text(analyst_name = NA)
 }

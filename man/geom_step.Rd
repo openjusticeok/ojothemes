@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_step}
 \alias{geom_step}
-\title{geom_step in the Open Justice Oklahoma style}
+\title{geom_step in the OK Policy style}
 \usage{
 geom_step(mapping = NULL, size = 1, ...)
 }

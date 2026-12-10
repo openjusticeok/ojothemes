@@ -2,7 +2,7 @@
 % Please edit documentation in R/ojo_labs.R
 \name{ojo_source_text}
 \alias{ojo_source_text}
-\title{OJO source text}
+\title{Source text}
 \usage{
 ojo_source_text(source = NA)
 }

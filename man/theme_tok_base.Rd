@@ -2,7 +2,7 @@
 % Please edit documentation in R/theme_tok.R
 \name{theme_tok_base}
 \alias{theme_tok_base}
-\title{A \link{ggplot2} theme formatted in the TOK style}
+\title{A \link[ggplot2:ggplot2]{ggplot2} theme formatted in the TOK style}
 \usage{
 theme_tok_base(
   base_size = 16,
@@ -21,6 +21,6 @@ theme_tok_base(
 \item{base_rect_size}{The base rect size to use; 0.5 is the default.}
 }
 \description{
-\code{theme_tok} provides a \link{ggplot2} theme formatted according to the
+\code{theme_tok} provides a \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
 Together Oklahoma style guide for web, with sensible defaults.
 }

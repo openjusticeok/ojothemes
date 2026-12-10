@@ -2,7 +2,7 @@
 % Please edit documentation in R/ojo_labs.R
 \name{ojo_make_caption}
 \alias{ojo_make_caption}
-\title{OJO caption text}
+\title{Caption text}
 \usage{
 ojo_make_caption(analyst_name = NA, source = NA)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/theme_okpi.R
 \name{theme_okpi}
 \alias{theme_okpi}
-\title{A \link{ggplot2} theme formatted in the Oklahoma Policy Institute style}
+\title{A \link[ggplot2:ggplot2]{ggplot2} theme formatted in the Oklahoma Policy Institute style}
 \usage{
 theme_okpi(
   base_size = 14,
@@ -21,7 +21,7 @@ theme_okpi(
 \item{base_rect_size}{The base rect size to use; 0.5 is the default.}
 }
 \description{
-\code{theme_okpi} provides a \link{ggplot2} theme formatted according to the
+\code{theme_okpi} provides a \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
 Oklahoma Policy Institute style guide for web, with sensible defaults,
 and also inclusdes the OKPI fill and color scales.
 }
