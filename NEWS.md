@@ -9,6 +9,7 @@
 * The `ojo_*` helper functions (`ojo_labs()`, `ojo_gt_captions()`, `ojo_source_text()`, etc.) are unchanged.
 * The `opi` theme and `gt_opi()` now use Source Sans 3 instead of Roboto Condensed. `theme_opi_base()`'s subtitle inherits `base_family` rather than hardcoding a family. `Roboto Condensed` and `Roboto Mono` are no longer registered; Source Sans 3 is the only font the package loads.
 * `gt_opi()` now passes its font through `gt::google_font()`, so HTML tables load the family instead of falling back to the browser default.
+* Source Sans 3 is now vendored in `inst/fonts/` (SIL OFL 1.1) and registered from those files in `.onLoad()`, so loading the package or calling `ojothemes::` functions never reaches Google Fonts.
 
 # ojothemes 1.1.3 (2025-08-06)
 
