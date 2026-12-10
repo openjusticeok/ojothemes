@@ -9,7 +9,7 @@ gt_opi(
   title = NA,
   subtitle = NA,
   font_size = 14,
-  chosen_font = "Roboto Condensed",
+  chosen_font = "Source Sans 3",
   format_cols = TRUE,
   analyst_name = NA,
   source = NA
@@ -24,7 +24,7 @@ gt_opi(
 
 \item{font_size}{The font size for the table. Default is 14.}
 
-\item{chosen_font}{The font family to use. Default is Roboto Condensed.}
+\item{chosen_font}{The font family to use, as a Google Fonts family name. Default is Source Sans 3.}
 
 \item{format_cols}{Should gt::fmt_auto() be applied to all cols?}
 

@@ -103,7 +103,7 @@ gt_base <- function(data,
 #' @param title Optional. A title for the table. Default is NA.
 #' @param subtitle Optional. A subtitle for the table. Default is NA.
 #' @param font_size The font size for the table. Default is 14.
-#' @param chosen_font The font family to use. Default is Roboto Condensed.
+#' @param chosen_font The font family to use, as a Google Fonts family name. Default is Source Sans 3.
 #' @param format_cols Should gt::fmt_auto() be applied to all cols?
 #' @param analyst_name The name of the analyst to credit in the footnote
 #' @param source The source / domain of the data
@@ -117,7 +117,7 @@ gt_base <- function(data,
 gt_opi <- function(data,
                     title = NA, subtitle = NA,
                     font_size = 14,
-                    chosen_font = "Roboto Condensed",
+                    chosen_font = "Source Sans 3",
                     format_cols = TRUE,
                     analyst_name = NA, source = NA){
 
@@ -129,7 +129,7 @@ gt_opi <- function(data,
                        analyst_name = analyst_name,
                        source = source) |>
     gt::opt_table_font(
-      font = chosen_font
+      font = gt::google_font(chosen_font)
     ) |>
     # Format title
     gt::tab_style(

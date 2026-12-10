@@ -6,6 +6,8 @@
 * BREAKING: `ojo_set_theme()` no longer accepts `theme = "ojo"`.
 * BREAKING: renames the `okpi` theme and palette identifiers to `opi` — `theme_okpi()` → `theme_opi()`, `gt_okpi()` → `gt_opi()`, `scale_color_okpi()`/`scale_fill_okpi()` → `scale_color_opi()`/`scale_fill_opi()`, `palette_okpi_main` → `palette_opi_main`, and `okpi_blue`/`okpi_red`/`okpi_yellow` (plus their `_light` and `_palette` companions) → `opi_blue`/`opi_red`/`opi_yellow`. `ojo_set_theme(theme =)` now takes `"opi"`.
 * The `ojo_*` helper functions (`ojo_labs()`, `ojo_gt_captions()`, `ojo_source_text()`, etc.) are unchanged.
+* The `opi` theme and `gt_opi()` now use Source Sans 3 instead of Roboto Condensed. `theme_opi_base()`'s subtitle inherits `base_family` rather than hardcoding a family. The `tok` theme is unchanged and still uses Roboto Condensed; `Roboto Mono` is no longer registered on attach since nothing referenced it.
+* `gt_opi()` now passes its font through `gt::google_font()`, so HTML tables load the family instead of falling back to the browser default.
 
 # ojothemes 1.1.3 (2025-08-06)
 

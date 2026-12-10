@@ -6,7 +6,7 @@
 \usage{
 theme_opi(
   base_size = 14,
-  base_family = "Roboto Condensed",
+  base_family = "Source Sans 3",
   base_line_size = 0.5,
   base_rect_size = 0.5
 )
@@ -14,7 +14,7 @@ theme_opi(
 \arguments{
 \item{base_size}{The base font size to use; 14 is the default.}
 
-\item{base_family}{The font family to use; Roboto Condensed is the default.}
+\item{base_family}{The font family to use; Source Sans 3 is the default.}
 
 \item{base_line_size}{The base line size to use; 0.5 is the default.}
 

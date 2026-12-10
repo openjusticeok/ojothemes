@@ -25,10 +25,11 @@ ojo_set_theme <- function(theme = "opi",
 
   if(theme == "opi"){
     ggplot2::theme_set(theme_opi_base(base_size = base_size,
+                                       base_family = "Source Sans 3",
                                        base_line_size = base_line_size,
                                        base_rect_size = base_rect_size))
 
-    base_family <- "Roboto Condensed"
+    base_family <- "Source Sans 3"
     default_color <- ojothemes::opi_blue
     default_palette <- ojothemes::palette_opi_main
 

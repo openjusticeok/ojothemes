@@ -4,13 +4,13 @@
 #' Oklahoma Policy Institute style guide for web, with sensible defaults.
 #'
 #' @md
-#' @param base_family The font family to use; Roboto Condensed is the default.
+#' @param base_family The font family to use; Source Sans 3 is the default.
 #' @param base_size The base font size to use; 16 is the default.
 #' @param base_line_size The base line size to use; 0.5 is the default.
 #' @param base_rect_size The base rect size to use; 0.5 is the default.
 #' @export
 theme_opi_base <- function(base_size = 16,
-                            base_family = "Roboto Condensed",
+                            base_family = "Source Sans 3",
                             base_line_size = 0.5,
                             base_rect_size = 0.5) {
 
@@ -56,7 +56,7 @@ theme_opi_base <- function(base_size = 16,
       size = ggplot2::rel(1.66),
       face = "bold.italic",
       hjust = 0,
-      family = "Roboto Condensed",
+      family = base_family,
       lineheight = 0.7,
       margin = ggplot2::margin(0, 0, 18, 0, "pt")
     ),
@@ -105,13 +105,13 @@ theme_opi_base <- function(base_size = 16,
 #' and also inclusdes the OPI fill and color scales.
 #'
 #' @md
-#' @param base_family The font family to use; Roboto Condensed is the default.
+#' @param base_family The font family to use; Source Sans 3 is the default.
 #' @param base_size The base font size to use; 14 is the default.
 #' @param base_line_size The base line size to use; 0.5 is the default.
 #' @param base_rect_size The base rect size to use; 0.5 is the default.
 #' @export
 theme_opi <- function(base_size = 14,
-                       base_family = "Roboto Condensed",
+                       base_family = "Source Sans 3",
                        base_line_size = 0.5,
                        base_rect_size = 0.5) {
 

@@ -5,7 +5,6 @@
     packageStartupMessage("Setting Windows options...")
     grDevices::windows.options(width = 8.33333333333333,
                                height = 5.55555555555556)
-    grDevices::windowsFonts(Lato = grDevices::windowsFont("Roboto Mono"))
     grDevices::windowsFonts(FontAwesome = grDevices::windowsFont("FontAwesome"))
   } else {
     packageStartupMessage("Setting Mac/Linux options...")
@@ -15,8 +14,9 @@
   }
 
   # Set up showtext
-  sysfonts::font_add_google("Roboto Mono")
+  # Roboto Condensed is still used by the tok theme
   sysfonts::font_add_google("Roboto Condensed")
+  sysfonts::font_add_google("Source Sans 3")
   showtext::showtext_auto()
 
 }
