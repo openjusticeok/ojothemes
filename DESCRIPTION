@@ -32,11 +32,10 @@ Imports:
     ggplot2 (>= 3.0.0),
     gt,
     lifecycle,
+    ragg,
     rlang,
-    showtext,
     snakecase,
-    stringr,
-    sysfonts,
+    systemfonts,
     tidyselect
 Suggests:
     ggrepel,

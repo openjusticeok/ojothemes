@@ -1,0 +1,11 @@
+The Source Sans 3 font files in inst/fonts/ are:
+
+  Copyright 2010-2020 Adobe (http://www.adobe.com/),
+  with Reserved Font Name 'Source'. All Rights Reserved.
+  Source is a trademark of Adobe in the United States and/or other countries.
+
+They are licensed under the SIL Open Font License, Version 1.1. The full
+licence text is bundled at inst/fonts/OFL.txt.
+
+Upstream: https://github.com/adobe-fonts/source-sans/releases/tag/3.052R
+Version bundled: 3.052 (Adobe release 3.052R)
