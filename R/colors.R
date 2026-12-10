@@ -1,12 +1,12 @@
-#' OKPI Palettes
+#' OPI Palettes
 #'
 #' A vector with hex-color codes that correspond to the extended color palette outlined in the OK Policy Data Visualization Style Guide.
 #' \url{http://openjusticeok.github.io/styleguide/}
 #'
-#' @title OKPI main palette
-#' @name palette_okpi_main
+#' @title OPI main palette
+#' @name palette_opi_main
 #' @export
-palette_okpi_main <- c(
+palette_opi_main <- c(
   "#2f507f", # Dark Blue
   "#9fB8db", # Light Blue
   "#972421", # Red
@@ -23,53 +23,53 @@ palette_okpi_main <- c(
   "#a99bbc" # Light Purple
 )
 
-#' @title OKPI blue
-#' @name okpi_blue
+#' @title OPI blue
+#' @name opi_blue
 #' @export
-okpi_blue <- "#2a5180"
-#' @title OKPI blue light
-#' @name okpi_blue_light
+opi_blue <- "#2a5180"
+#' @title OPI blue light
+#' @name opi_blue_light
 #' @export
-okpi_blue_light <- colorspace::lighten(okpi_blue, amount = 0.95)
-#' @title OKPI Blue palette
-#' @name okpi_blue_palette
+opi_blue_light <- colorspace::lighten(opi_blue, amount = 0.95)
+#' @title OPI Blue palette
+#' @name opi_blue_palette
 #'
 #' @param n The number of colors to return
 #'
 #' @export
-okpi_blue_palette <- colorRampPalette(c(okpi_blue_light, okpi_blue))
+opi_blue_palette <- colorRampPalette(c(opi_blue_light, opi_blue))
 
-#' @title OKPI Red
-#' @name okpi_red
+#' @title OPI Red
+#' @name opi_red
 #' @export
-okpi_red <- "#982422"
-#' @title OKPI Red light
-#' @name okpi_red_light
+opi_red <- "#982422"
+#' @title OPI Red light
+#' @name opi_red_light
 #' @export
-okpi_red_light <- colorspace::lighten(okpi_red, amount = 0.95)
-#' @title OKPI Red palette
-#' @name okpi_red_palette
+opi_red_light <- colorspace::lighten(opi_red, amount = 0.95)
+#' @title OPI Red palette
+#' @name opi_red_palette
 #'
 #' @param n The number of colors to return
 #'
 #' @export
-okpi_red_palette <- colorRampPalette(c(okpi_red_light, okpi_red))
+opi_red_palette <- colorRampPalette(c(opi_red_light, opi_red))
 
-#' @title OKPI yellow
-#' @name okpi_yellow
+#' @title OPI yellow
+#' @name opi_yellow
 #' @export
-okpi_yellow <- "#fdbc5f"
-#' @title OKPI yellow light
-#' @name okpi_yellow_light
+opi_yellow <- "#fdbc5f"
+#' @title OPI yellow light
+#' @name opi_yellow_light
 #' @export
-okpi_yellow_light <- colorspace::lighten(okpi_yellow, amount = 0.99)
-#' @title OKPI Yellow palette
-#' @name okpi_yellow_palette
+opi_yellow_light <- colorspace::lighten(opi_yellow, amount = 0.99)
+#' @title OPI Yellow palette
+#' @name opi_yellow_palette
 #'
 #' @param n The number of colors to return
 #'
 #' @export
-okpi_yellow_palette <- colorRampPalette(c(okpi_yellow_light, okpi_yellow))
+opi_yellow_palette <- colorRampPalette(c(opi_yellow_light, opi_yellow))
 
 #' @title TOK main palette
 #' @name palette_tok_main

@@ -1,6 +1,6 @@
 #' A [ggplot2] theme formatted in the Oklahoma Policy Institute style
 #'
-#' \code{theme_okpi} provides a [ggplot2] theme formatted according to the
+#' \code{theme_opi} provides a [ggplot2] theme formatted according to the
 #' Oklahoma Policy Institute style guide for web, with sensible defaults.
 #'
 #' @md
@@ -9,7 +9,7 @@
 #' @param base_line_size The base line size to use; 0.5 is the default.
 #' @param base_rect_size The base rect size to use; 0.5 is the default.
 #' @export
-theme_okpi_base <- function(base_size = 16,
+theme_opi_base <- function(base_size = 16,
                             base_family = "Roboto Condensed",
                             base_line_size = 0.5,
                             base_rect_size = 0.5) {
@@ -47,7 +47,7 @@ theme_okpi_base <- function(base_size = 16,
       size = ggplot2::rel(2),
       face = "bold",
       hjust = 0,
-      color = palette_okpi_main[3],
+      color = palette_opi_main[3],
       lineheight = 0.7,
       margin = ggplot2::margin(0, 0, 6, 0, "pt")
     ),
@@ -100,9 +100,9 @@ theme_okpi_base <- function(base_size = 16,
 
 #' A [ggplot2] theme formatted in the Oklahoma Policy Institute style
 #'
-#' \code{theme_okpi} provides a [ggplot2] theme formatted according to the
+#' \code{theme_opi} provides a [ggplot2] theme formatted according to the
 #' Oklahoma Policy Institute style guide for web, with sensible defaults,
-#' and also inclusdes the OKPI fill and color scales.
+#' and also inclusdes the OPI fill and color scales.
 #'
 #' @md
 #' @param base_family The font family to use; Roboto Condensed is the default.
@@ -110,25 +110,25 @@ theme_okpi_base <- function(base_size = 16,
 #' @param base_line_size The base line size to use; 0.5 is the default.
 #' @param base_rect_size The base rect size to use; 0.5 is the default.
 #' @export
-theme_okpi <- function(base_size = 14,
+theme_opi <- function(base_size = 14,
                        base_family = "Roboto Condensed",
                        base_line_size = 0.5,
                        base_rect_size = 0.5) {
 
-  theme_okpi_base <- theme_okpi_base(base_size = base_size,
+  theme_opi_base <- theme_opi_base(base_size = base_size,
                                      base_family = base_family,
                                      base_line_size = base_line_size,
                                      base_rect_size = base_rect_size)
 
-  # Set scales to use okpi palettes
-  scale_color_okpi <- ojothemes::scale_color_okpi()
-  scale_fill_okpi <- ojothemes::scale_fill_okpi()
+  # Set scales to use opi palettes
+  scale_color_opi <- ojothemes::scale_color_opi()
+  scale_fill_opi <- ojothemes::scale_fill_opi()
 
   # Wrap everything together so that the scales are also applied w/ the theme
   list(
-    theme_okpi_base,
-    scale_color_okpi,
-    scale_fill_okpi
+    theme_opi_base,
+    scale_color_opi,
+    scale_fill_opi
   )
 
 }

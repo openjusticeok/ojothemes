@@ -4,9 +4,9 @@
 \name{ojothemes-package}
 \alias{ojothemes}
 \alias{ojothemes-package}
-\title{ojothemes: OKPI and TOK themes for ggplot2 and gt}
+\title{ojothemes: OPI and TOK themes for ggplot2 and gt}
 \description{
-This package contains themes for ggplot2 plots and gt tables that follow the styles of OKPI / TOK.
+This package contains themes for ggplot2 plots and gt tables that follow the styles of OPI / TOK.
 }
 \seealso{
 Useful links:

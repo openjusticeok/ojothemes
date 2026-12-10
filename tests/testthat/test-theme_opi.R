@@ -1,4 +1,4 @@
-test_that("theme_okpi is stable", {
+test_that("theme_opi is stable", {
   data <- tibble::tibble(
     county = c("Tulsa", "Oklahoma"),
     variable1 = c(95, 85),
@@ -6,7 +6,7 @@ test_that("theme_okpi is stable", {
     variable3 = c("factor1", "factor2")
   )
 
-  vdiffr::expect_doppelganger("demo-theme_okpi", {
+  vdiffr::expect_doppelganger("demo-theme_opi", {
     ojo_set_theme()
 
     ggplot2::ggplot(

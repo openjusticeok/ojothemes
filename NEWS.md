@@ -2,8 +2,9 @@
 
 # ojothemes 2.0.0
 
-* BREAKING: removes the OJO theme (`theme_ojo()`, `theme_ojo_base()`, `gt_ojo()`, `scale_color_ojo()`, `scale_fill_ojo()`) together with the `palette_ojo_*` palettes. Open Justice Oklahoma branding is retired; `theme_okpi()` and `theme_tok()` remain.
+* BREAKING: removes the OJO theme (`theme_ojo()`, `theme_ojo_base()`, `gt_ojo()`, `scale_color_ojo()`, `scale_fill_ojo()`) together with the `palette_ojo_*` palettes. Open Justice Oklahoma branding is retired; `theme_opi()` and `theme_tok()` remain.
 * BREAKING: `ojo_set_theme()` no longer accepts `theme = "ojo"`.
+* BREAKING: renames the `okpi` theme and palette identifiers to `opi` — `theme_okpi()` → `theme_opi()`, `gt_okpi()` → `gt_opi()`, `scale_color_okpi()`/`scale_fill_okpi()` → `scale_color_opi()`/`scale_fill_opi()`, `palette_okpi_main` → `palette_opi_main`, and `okpi_blue`/`okpi_red`/`okpi_yellow` (plus their `_light` and `_palette` companions) → `opi_blue`/`opi_red`/`opi_yellow`. `ojo_set_theme(theme =)` now takes `"opi"`.
 * The `ojo_*` helper functions (`ojo_labs()`, `ojo_gt_captions()`, `ojo_source_text()`, etc.) are unchanged.
 
 # ojothemes 1.1.3 (2025-08-06)

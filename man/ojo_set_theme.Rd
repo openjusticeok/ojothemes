@@ -5,7 +5,7 @@
 \title{Use Oklahoma Policy Institute \link[ggplot2:ggplot2]{ggplot2} themes}
 \usage{
 ojo_set_theme(
-  theme = "okpi",
+  theme = "opi",
   base_size = 18,
   base_line_size = 0.5,
   base_rect_size = 0.5,
@@ -13,7 +13,7 @@ ojo_set_theme(
 )
 }
 \arguments{
-\item{theme}{The theme you wish to use. Options are "okpi" or "tok".}
+\item{theme}{The theme you wish to use. Options are "opi" or "tok".}
 
 \item{base_size}{The base font size for the theme. All fonts are relative to
 this value.}

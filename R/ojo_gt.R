@@ -97,7 +97,7 @@ gt_base <- function(data,
   return(x)
 }
 
-#' gt_okpi Function
+#' gt_opi Function
 #'
 #' @param data A data frame to be converted into a gt table.
 #' @param title Optional. A title for the table. Default is NA.
@@ -111,10 +111,10 @@ gt_base <- function(data,
 #' @return A gt table based on the input data frame with specified modifications.
 #' @examples
 #' \dontrun{
-#' okpi_gt(data = mtcars, title = "Motor Trend Car Road Tests", subtitle = "From mtcars")
+#' gt_opi(data = mtcars, title = "Motor Trend Car Road Tests", subtitle = "From mtcars")
 #' }
 #' @export
-gt_okpi <- function(data,
+gt_opi <- function(data,
                     title = NA, subtitle = NA,
                     font_size = 14,
                     chosen_font = "Roboto Condensed",
@@ -134,9 +134,9 @@ gt_okpi <- function(data,
     # Format title
     gt::tab_style(
       style = list(
-        gt::cell_text(color = ojothemes::okpi_red),
+        gt::cell_text(color = ojothemes::opi_red),
         gt::css(padding.left = "10px",
-                border.left = paste0("10px solid ", okpi_red, ";"))
+                border.left = paste0("10px solid ", opi_red, ";"))
       ),
       locations = gt::cells_title(groups = "title")
     ) |>
@@ -144,7 +144,7 @@ gt_okpi <- function(data,
     gt::tab_style(
       style = list(
         gt::css(padding.left = "10px",
-                border.left = paste0("10px solid ", okpi_red, ";"))
+                border.left = paste0("10px solid ", opi_red, ";"))
         ),
       locations = gt::cells_title(groups = "subtitle")
     )

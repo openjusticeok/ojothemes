@@ -2,7 +2,7 @@
 
 This package contains OK Policy branded themes for `{ggplot2}` plots and `{gt}` tables. There are currently two different looks available: 
 
-- `"okpi"` is our default OK Policy branding, and
+- `"opi"` is our default OK Policy branding, and
 - `"tok"` is for the Together Oklahoma theme.
 
 ## {ggplot2}
