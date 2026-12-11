@@ -2,17 +2,26 @@
 # the TTFs vendored in inst/fonts/ (inst/COPYRIGHTS records the exact command),
 # so embedding a table needs no network, no fontconfig and no installed family.
 
-# base64 of three faces is ~150 kB of string work over ~112 kB of reads; build it
+# base64 of four faces is ~200 kB of string work over ~145 kB of reads; build it
 # once per session and hand the same CSS to every table.
 .ojothemes_state <- new.env(parent = emptyenv())
 
-# 400 is table body text and 700 is what gt's "bold" resolves to on column
-# labels, spanners and titles. 600 ships for cell styles that ask for semibold by
-# name; nothing in the theme requests it yet, so browsers leave it unloaded.
-ss3_woff2_files <- function() {
-  c(`400` = "SourceSans3-latin-400.woff2",
-    `600` = "SourceSans3-latin-600.woff2",
-    `700` = "SourceSans3-latin-700.woff2")
+# The faces a browser needs for a gt table. 400 is body text, 700 is what gt's
+# "bold" resolves to on column labels, spanners and titles, and the 600 pair
+# covers styles that ask for semibold by name -- gt_base()'s subtitle is italic,
+# and the semibold italic is also what the registered "Source Sans 3 SemiBold"
+# family hands to ggplot. Nothing in the theme requests weight 600 yet, so
+# browsers leave those two unloaded until something does.
+ss3_web_faces <- function() {
+  data.frame(
+    file = c("SourceSans3-latin-400.woff2",
+             "SourceSans3-latin-600.woff2",
+             "SourceSans3-latin-600-italic.woff2",
+             "SourceSans3-latin-700.woff2"),
+    weight = c(400L, 600L, 600L, 700L),
+    style = c("normal", "normal", "italic", "normal"),
+    stringsAsFactors = FALSE
+  )
 }
 
 # Families ojothemes has bytes for. Anything else can only be named, not
@@ -26,24 +35,76 @@ ss3_font_face_css <- function() {
   font_dir <- system.file("fonts", package = "ojothemes")
   if (!nzchar(font_dir)) return(NULL)
 
-  files <- ss3_woff2_files()
-  paths <- file.path(font_dir, files)
+  faces <- ss3_web_faces()
+  paths <- file.path(font_dir, faces$file)
   if (!all(file.exists(paths))) return(NULL)
 
-  faces <- character(length(files))
-  for (i in seq_along(files)) {
+  blocks <- character(nrow(faces))
+  for (i in seq_len(nrow(faces))) {
     # linewidth = 0 keeps each data URI on one line. A raw newline inside url()
     # is legal CSS, but it turns a 50 kB rule into 660 lines of it.
     payload <- base64enc::base64encode(paths[[i]], linewidth = 0)
-    faces[[i]] <- paste0(
+    blocks[[i]] <- paste0(
       "@font-face{font-family:'", embeddable_families(), "';",
-      "font-style:normal;font-weight:", names(files)[[i]], ";",
+      "font-style:", faces$style[[i]], ";",
+      "font-weight:", faces$weight[[i]], ";",
       "font-display:swap;",
       "src:url(\"data:font/woff2;base64,", payload, "\") format('woff2');}"
     )
   }
 
-  .ojothemes_state$font_face_css <- paste(faces, collapse = "\n")
+  .ojothemes_state$font_face_css <- paste(blocks, collapse = "\n")
+}
+
+# The families .onLoad() registers, and the vendored file behind each slot.
+# register_font() takes a weight *slot*, not a weight axis, so a 600 face cannot
+# sit inside "Source Sans 3" next to the 400/700 pair without shadowing one of
+# them; the semibold faces get their own family name instead. Within it, plain is
+# the semibold weight, so `family = "Source Sans 3 SemiBold"` is how a plot asks
+# for 600.
+ss3_registered_families <- function() {
+  list(
+    "Source Sans 3" = c(plain = "SourceSans3-Regular.ttf",
+                        bold = "SourceSans3-Bold.ttf",
+                        italic = "SourceSans3-Italic.ttf",
+                        bolditalic = "SourceSans3-BoldItalic.ttf"),
+    "Source Sans 3 SemiBold" = c(plain = "SourceSans3-Semibold.ttf",
+                                 bold = "SourceSans3-Bold.ttf",
+                                 italic = "SourceSans3-SemiboldItalic.ttf",
+                                 bolditalic = "SourceSans3-BoldItalic.ttf")
+  )
+}
+
+register_ss3_family <- function(name, faces, font_dir) {
+  # file.path() drops names, and the slots are looked up by name below
+  paths <- file.path(font_dir, faces)
+  names(paths) <- names(faces)
+  if (!all(file.exists(paths))) return(invisible(FALSE))
+
+  tryCatch(
+    {
+      systemfonts::register_font(name = name,
+                                 plain = paths[["plain"]],
+                                 bold = paths[["bold"]],
+                                 italic = paths[["italic"]],
+                                 bolditalic = paths[["bolditalic"]])
+      invisible(TRUE)
+    },
+    error = function(e) {
+      # register_font() refuses to shadow an existing family. Benign when the OS
+      # or an earlier load already provides it, so only complain when the family
+      # is available from neither source.
+      available <- c(systemfonts::system_fonts()$family,
+                     systemfonts::registry_fonts()$family)
+      if (!name %in% available) {
+        warning("ojothemes: could not register ", name, " (",
+                conditionMessage(e),
+                "); plots will fall back to the default sans.",
+                call. = FALSE)
+      }
+      invisible(FALSE)
+    }
+  )
 }
 
 # gt scopes its own rules by the table id, but opt_css() text is emitted verbatim

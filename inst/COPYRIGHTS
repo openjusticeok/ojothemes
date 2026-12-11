@@ -13,14 +13,26 @@ Version bundled: 3.052 (Adobe release 3.052R)
 The *.woff2 files are latin subsets of the vendored TTFs, produced with
 fonttools and woff2 (nixpkgs) rather than fetched from a font CDN:
 
-  pyftsubset inst/fonts/SourceSans3-{Regular,Semibold,Bold}.ttf \
+  SourceSans3-Regular.ttf      -> SourceSans3-latin-400.woff2
+  SourceSans3-Semibold.ttf     -> SourceSans3-latin-600.woff2
+  SourceSans3-SemiboldItalic.ttf -> SourceSans3-latin-600-italic.woff2
+  SourceSans3-Bold.ttf         -> SourceSans3-latin-700.woff2
+
+Each one is produced from the TTF above it with:
+
+  pyftsubset inst/fonts/<face>.ttf \
     --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,\
 U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,\
 U+FEFF,U+FFFD" \
-    --layout-features="*" --drop-tables+=DSIG --output-file=ss3-<weight>.ttf
-  woff2_compress ss3-<weight>.ttf
+    --layout-features="*" --drop-tables+=DSIG --output-file=<subset>.ttf
+  woff2_compress <subset>.ttf
 
 The unicode ranges are Google's "latin" set; --layout-features="*" is what keeps
 tnum (tabular figures) and the mark/mkmk features the combining accents need.
 Subsetting is a format conversion for web embedding, the same thing upstream and
 Google Fonts ship; the family name and licence are unchanged.
+
+The semibold italic is the face behind both the CSS @font-face at weight 600 in
+italic and the registered "Source Sans 3 SemiBold" family's italic slot. The
+italic for weight 400 is not embedded: nothing in the theme asks for it, and a
+browser synthesises it from the regular face if it ever does.

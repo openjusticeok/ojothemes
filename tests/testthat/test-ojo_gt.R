@@ -34,13 +34,15 @@ test_that("gt_opi returns a gt table with the OPI styles applied", {
   expect_match(html, "Brancen Gregory", fixed = TRUE)
 })
 
-test_that("embed_fonts = TRUE inlines all three vendored faces", {
+test_that("embed_fonts = TRUE inlines all four vendored faces", {
   html <- gt_opi_html(demo_table_data(), embed_fonts = TRUE)
 
-  expect_length(regmatches(html, gregexpr("@font-face", html, fixed = TRUE))[[1]], 3)
+  expect_length(regmatches(html, gregexpr("@font-face", html, fixed = TRUE))[[1]], 4)
   for (weight in c("400", "600", "700")) {
     expect_match(html, paste0("font-weight: ", weight), fixed = TRUE)
   }
+  # the semibold italic is the only italic face embedded
+  expect_match(html, "font-style: italic", fixed = TRUE)
   expect_match(html, "data:font/woff2;base64,", fixed = TRUE)
   # gt's CSS pipeline reformats the rules, so match the declaration, not the
   # bytes we handed it.
