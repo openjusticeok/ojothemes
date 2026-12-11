@@ -30,9 +30,10 @@ Imports:
     base64enc,
     colorspace,
     dplyr,
-    ggplot2 (>= 3.0.0),
+    ggplot2 (>= 3.5.0),
     gt,
     lifecycle,
+    ragg,
     rlang,
     snakecase,
     systemfonts,
@@ -42,11 +43,12 @@ Suggests:
     knitr,
     lubridate,
     ojodb,
-    ragg,
     rmarkdown,
+    svglite,
     testthat (>= 3.0.0),
     tibble,
-    vdiffr
+    vdiffr,
+    withr
 Remotes:
     openjusticeok/ojodb
 Config/testthat/edition: 3

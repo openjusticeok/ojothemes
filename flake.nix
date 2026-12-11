@@ -25,6 +25,7 @@
             dplyr
             ggplot2
             gt
+            ragg
             rlang
             snakecase
             systemfonts
@@ -36,12 +37,12 @@
             ggrepel
             knitr
             lubridate
-            ragg
             rmarkdown
             svglite
             testthat
             tibble
             vdiffr
+            withr
           ];
 
           rDev = with pkgs.rPackages; [
