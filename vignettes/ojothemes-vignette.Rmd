@@ -162,9 +162,10 @@ A few things worth knowing:
   * **Formats.** PNG, JPEG and TIFF go through `ragg`; SVG through `svglite`,
     with the vendored faces embedded by default (`embed_fonts = TRUE`) so the
     file looks the same on a machine that does not have Source Sans 3; PDF
-    through `cairo_pdf()`, which resolves fonts through fontconfig rather than
-    R's font registry -- PDF is the one format where you need the family
-    installed to keep the typeface.
+    through `cairo_pdf()` on Linux and Windows, or `quartz(type = "pdf")` on
+    macOS. Neither reads R's font registry -- cairo resolves fonts through
+    fontconfig, quartz through CoreText -- so PDF is the one format where the
+    family has to be installed to keep the typeface.
   * **Tables.** `ojo_save_table()` fills in what `gt::gtsave()` leaves out: it
     creates missing directories, sizes the browser viewport from the table's own
     `width` preset, and stamps the 2x resolution into the PNG, because Chromium

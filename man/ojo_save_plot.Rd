@@ -25,8 +25,10 @@ ojo_save_plot(
 pipe; a character value here means the arguments were swapped.}
 
 \item{filename}{Output file name. The extension picks the device: \code{png},
-\code{jpeg}/\code{jpg}, \code{tiff}/\code{tif}, \code{svg} or \code{pdf}. SVG goes through \code{svglite},
-PDF through \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}}.}
+\code{jpeg}/\code{jpg}, \code{tiff}/\code{tif}, \code{svg} or \code{pdf}. SVG goes through \code{svglite}.
+PDF goes through \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}} where cairo is usable and through
+\code{grDevices::quartz(type = "pdf")} on macOS, which is the only PDF device that
+works there without XQuartz.}
 
 \item{size}{Figure size preset: \code{"standard"} (700x400), \code{"wide"} (1000x400)
 or \code{"tall"} (700x500) pixels at 96 dpi. At the default \code{dpi = 192} they

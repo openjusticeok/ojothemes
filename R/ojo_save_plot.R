@@ -14,8 +14,10 @@
 #' @param plot The plot to save. It comes first so it reads left to right in a
 #'   pipe; a character value here means the arguments were swapped.
 #' @param filename Output file name. The extension picks the device: `png`,
-#'   `jpeg`/`jpg`, `tiff`/`tif`, `svg` or `pdf`. SVG goes through `svglite`,
-#'   PDF through [grDevices::cairo_pdf()].
+#'   `jpeg`/`jpg`, `tiff`/`tif`, `svg` or `pdf`. SVG goes through `svglite`.
+#'   PDF goes through [grDevices::cairo_pdf()] where cairo is usable and through
+#'   `grDevices::quartz(type = "pdf")` on macOS, which is the only PDF device that
+#'   works there without XQuartz.
 #' @param size Figure size preset: `"standard"` (700x400), `"wide"` (1000x400)
 #'   or `"tall"` (700x500) pixels at 96 dpi. At the default `dpi = 192` they
 #'   double to 1400x800, 2000x800 and 1400x1000, the 2x Retina output.
@@ -327,6 +329,20 @@ cairo_device <- function() {
   }
 }
 
+# macOS has an off-screen PDF device in CoreGraphics, and it is the only one that
+# works there without XQuartz: a CRAN macOS R reports capabilities("cairo") as TRUE
+# -- cairo is compiled into R_X11.so -- but cairo_pdf() then fails to load that
+# module on a machine without X11, never opens the file, and leaves ggsave() to
+# draw with no device (which silently opens Rplots.pdf). quartz(type = "pdf")
+# needs no display either, writes UTF-8, and falls back on an unregistered family
+# rather than failing.
+quartz_pdf_device <- function() {
+  function(filename, width, height, bg = "white", ...) {
+    grDevices::quartz(type = "pdf", file = filename,
+                      width = width, height = height, bg = bg, ...)
+  }
+}
+
 # svglite takes the faces as a list of font_face() rules, each carrying its own
 # data URI. Only the families the plot actually asks for are embedded, so a
 # two-family theme costs two payloads rather than every face we ship.
@@ -362,31 +378,60 @@ image_device <- function(filename, dpi, bg, scaling, plot = NULL, embed_fonts = 
     tiff = ,
     tif = agg_device(ragg::agg_tiff, dpi, bg, scaling),
     svg = svg_device(plot, embed_fonts),
-    pdf = {
-      if (!isTRUE(capabilities("cairo"))) {
-        rlang::abort(c(
-          "Saving to PDF needs cairo, which this build of R lacks.",
-          i = "Use PNG (`ragg`), which renders the vendored family without it."
-        ))
-      }
-      rlang::warn(c(
-        "Saving to PDF: `cairo_pdf()` resolves fonts through fontconfig.",
-        i = paste0(
-          "The vendored Source Sans 3 is registered with systemfonts, which ",
-          "cairo does not read, so the PDF embeds a system sans instead unless ",
-          "the family is installed."
-        ),
-        i = paste0(
-          "Point the OS at ", if (nzchar(ojo_font_dir())) ojo_font_dir() else "inst/fonts/",
-          " (or install the family) to keep the typeface. ",
-          "PNG/JPEG/TIFF via ragg and SVG via svglite do render the vendored family."
-        )
-      ))
-      cairo_device()
-    },
+    pdf = pdf_device(),
     rlang::abort(c(
       paste0("Can't save to \"", extension, "\" with ojo_save_plot()."),
       i = "Supported extensions: png, jpeg, jpg, tiff, tif, svg, pdf."
     ))
   )
+}
+
+# The PDF device, chosen by what this build of R can actually do. aqua is tested
+# first: a CRAN macOS R reports cairo support that only works with XQuartz
+# installed, and cairo_pdf() there fails to load R_X11.so, never opens the file,
+# and leaves ggsave() drawing with no device (which silently writes Rplots.pdf).
+# The capability flags are arguments so the macOS arm can be tested on Linux.
+pdf_device <- function(aqua = isTRUE(capabilities("aqua")),
+                       cairo = isTRUE(capabilities("cairo"))) {
+  if (aqua) {
+    rlang::warn(c(
+      "Saving to PDF: `quartz(type = \"pdf\")` resolves fonts through CoreText.",
+      i = paste0(
+        "The vendored Source Sans 3 is registered with systemfonts, which ",
+        "CoreText does not read, so the PDF draws a system sans unless the ",
+        "family is installed."
+      ),
+      i = paste0(
+        "Add the faces in ",
+        if (nzchar(ojo_font_dir())) ojo_font_dir() else "inst/fonts/",
+        " to Font Book to keep the typeface. ",
+        "PNG/JPEG/TIFF via ragg and SVG via svglite do render the vendored family."
+      )
+    ))
+    return(quartz_pdf_device())
+  }
+
+  if (cairo) {
+    rlang::warn(c(
+      "Saving to PDF: `cairo_pdf()` resolves fonts through fontconfig.",
+      i = paste0(
+        "The vendored Source Sans 3 is registered with systemfonts, which ",
+        "cairo does not read, so the PDF embeds a system sans instead unless ",
+        "the family is installed."
+      ),
+      i = paste0(
+        "Point the OS at ",
+        if (nzchar(ojo_font_dir())) ojo_font_dir() else "inst/fonts/",
+        " (or install the family) to keep the typeface. ",
+        "PNG/JPEG/TIFF via ragg and SVG via svglite do render the vendored family."
+      )
+    ))
+    return(cairo_device())
+  }
+
+  rlang::abort(c(
+    "Saving to PDF needs a PDF device this build of R lacks.",
+    i = "Neither quartz (macOS) nor cairo is available.",
+    i = "Use PNG (`ragg`), which renders the vendored family without either."
+  ))
 }

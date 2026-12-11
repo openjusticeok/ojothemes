@@ -263,7 +263,7 @@ for (embed in c(TRUE, FALSE)) {
 
 pdf_path <- file.path(out_dir, "typography.pdf")
 pdf_note <- capture(ojo_save_plot(bar_demo, pdf_path, size = "standard"))
-record("Persistence: vector", "PDF through cairo_pdf()", pdf_path,
+record("Persistence: vector", "PDF (cairo_pdf on Linux, quartz on macOS)", pdf_path,
        'ojo_save_plot(bar_demo, "chart.pdf")', pdf_note)
 
 # ---------------------------------------------------------------------------

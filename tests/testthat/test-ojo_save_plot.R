@@ -204,16 +204,24 @@ test_that("a colour is passed through to the canvas", {
 
 
 test_that("PDF output renders UTF-8 text instead of failing on it", {
-  skip_if_not(isTRUE(capabilities("cairo")), "cairo is needed for PDF")
+  # macOS gets quartz(type = "pdf"); everything else needs cairo. A CRAN macOS R
+  # can report cairo support and still have no usable cairo_pdf(), which is the
+  # case this test exists for: the file must land on disk either way.
+  skip_if_not(isTRUE(capabilities("aqua")) || isTRUE(capabilities("cairo")),
+              "no PDF device on this build")
   dir <- local_plot_dir()
   out <- file.path(dir, "chart.pdf")
   plot <- demo_save_plot() +
     ggplot2::labs(title = "Evictions — café, ø, ü") +
     theme_opi()
 
-  # cairo_pdf() has no Source Sans 3 to draw with (fontconfig cannot see the
-  # vendored files), and says so; what it must not do is fail, which pdf() did
-  expect_warning(ojo_save_plot(plot, out), "fontconfig")
+  # Neither device can see the vendored faces -- quartz goes through CoreText,
+  # cairo through fontconfig -- and both say so. What they must not do is fail,
+  # which is what pdf() did once cairo_pdf() had left ggsave() without a device.
+  expect_warning(
+    ojo_save_plot(plot, out),
+    if (isTRUE(capabilities("aqua"))) "CoreText" else "fontconfig"
+  )
 
   expect_true(file.exists(out))
   expect_gt(file.size(out), 1000)
@@ -334,4 +342,18 @@ test_that("a transparent request on JPEG warns instead of lying", {
                   size = "standard", dpi = 96)
   )
   expect_true(file.exists(file.path(dir, "plain.jpg")))
+})
+
+test_that("the PDF device follows what the build can actually do", {
+  # macOS first: a CRAN macOS R reports cairo support that needs XQuartz, so aqua
+  # has to win there even when both flags are TRUE.
+  expect_warning(device <- pdf_device(aqua = TRUE, cairo = TRUE), "CoreText")
+  expect_true(is.function(device))
+
+  # Linux and Windows: cairo, chosen for its fontconfig fallback
+  expect_warning(device <- pdf_device(aqua = FALSE, cairo = TRUE), "fontconfig")
+  expect_true(is.function(device))
+
+  # no PDF device at all: say so and point at the format that always works
+  expect_error(pdf_device(aqua = FALSE, cairo = FALSE), "needs a PDF device")
 })
