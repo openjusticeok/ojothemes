@@ -167,7 +167,7 @@ gt_opi <- function(data,
     # browser default serif.
     gt::opt_table_font(font = if (typst) chosen_font else c(chosen_font, "sans-serif"),
                        add = !typst) |>
-    # Format title: Comms red, bold and left (the weight and alignment come from
+    # Format title: style-guide red, bold and left (the weight and alignment come from
     # gt_base(), this adds the colour and the rule)
     gt::tab_style(
       style = list(
@@ -191,7 +191,7 @@ gt_opi <- function(data,
     x <- gt::opt_css(x, ss3_table_css(table_id, embed = embed))
   }
 
-  # Comms widths, applied before ... so a caller's own table.width still wins.
+  # Preset page widths, applied before ... so a caller's own table.width still wins.
   preset <- switch(width, auto = NULL, full = 453, half = 215)
   if (!is.null(preset)) {
     x <- gt::tab_options(x, table.width = gt::px(preset))

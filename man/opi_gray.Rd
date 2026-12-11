@@ -7,7 +7,7 @@
 opi_gray
 }
 \description{
-The body-text gray from the OK Policy Comms spec. This is not
+The body-text gray from the OK Policy style guide. This is not
 \code{palette_opi_main}'s grey (#7f7f7f), which is a chart mark colour; this one is
 for type: table body cells, column labels, source notes and subtitles.
 }

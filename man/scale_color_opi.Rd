@@ -10,7 +10,7 @@ scale_color_opi()
 A ggplot2 scale object.
 }
 \description{
-This function returns a ggplot2 color scale using the OPI main palette.
+This function returns a ggplot2 color scale using the OPI extended palette.
 }
 \examples{
 library(ggplot2)

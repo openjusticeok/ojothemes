@@ -1,6 +1,6 @@
 #' OPI Color Scale
 #'
-#' This function returns a ggplot2 color scale using the OPI main palette.
+#' This function returns a ggplot2 color scale using the OPI extended palette.
 #'
 #' @return A ggplot2 scale object.
 #' @examples
@@ -10,12 +10,12 @@
 #'   scale_color_opi()
 #' @export
 scale_color_opi <- function() {
-  ggplot2::scale_color_manual(values = palette_opi_main)
+  ggplot2::scale_color_manual(values = palette_opi_extended)
 }
 
 #' OPI Fill Scale
 #'
-#' This function returns a ggplot2 fill scale using the OPI main palette.
+#' This function returns a ggplot2 fill scale using the OPI extended palette.
 #'
 #' @return A ggplot2 scale object.
 #' @examples
@@ -25,5 +25,5 @@ scale_color_opi <- function() {
 #'   scale_fill_opi()
 #' @export
 scale_fill_opi <- function() {
-  ggplot2::scale_fill_manual(values = palette_opi_main)
+  ggplot2::scale_fill_manual(values = palette_opi_extended)
 }

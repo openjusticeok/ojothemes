@@ -9,7 +9,8 @@
 * The `opi` theme and `gt_opi()` now use Source Sans 3 instead of Roboto Condensed, and `theme_opi_base()`'s subtitle inherits `base_family` rather than hardcoding a family. `Roboto Condensed` and `Roboto Mono` are no longer registered.
 * Drops `showtext` and `sysfonts`, which changes which devices render the theme font. `ggsave()` (PNG/JPEG/TIFF via ragg, SVG via svglite) and `knitr` with `dev = "ragg_png"` render Source Sans 3; default `knitr` chunks (`dev = "png"`) and `cairo_pdf()`/`pdf()` now fall back to a system sans unless Source Sans 3 is installed at the OS level. Set `dev = "ragg_png"` or install the family to keep the typeface in those outputs.
 * `gt_opi()` no longer calls `gt::google_font()`, so its HTML no longer imports the family from Google Fonts at view time. The faces are embedded instead, and can be switched off (see below).
-* `opi_red` is now `#972421`, the red the style guide's `palette_opi_main` already carried, rather than `#982422`. `gt_opi()` is its only consumer, so the visible change is the table title and its rule.
+* `opi_blue`, `opi_red` and `opi_yellow` are now read from `palette_opi_extended` instead of carrying their own hex codes, which had each drifted a shade from the guide: blue `#2a5180` → `#2f507f`, red `#982422` → `#972421`, yellow `#fdbc5f` → `#febd60`. The `_light` and `_palette` companions are computed from them, so they follow. Every default geom colour `ojo_set_theme()` sets shifts with the blue, as does `gt_opi()`'s title with the red.
+* `palette_opi_main` is now the five core colours (dark blue, light blue, red, yellow, grey) rather than all fourteen; the full guide palette moved to the new `palette_opi_extended`. `scale_color_opi()`, `scale_fill_opi()` and the discrete defaults `ojo_set_theme()` installs all draw from the extended palette, so plots with more than five levels keep working.
 
 ## New features
 
@@ -17,8 +18,12 @@
 * `gt_opi()` tags each table with its own HTML id and scopes its injected CSS to it, so several tables in one document no longer restyle each other. The default id is a session counter (`ojothemes-table-N`), which keeps knits reproducible.
 * `gt_opi()` detects Typst output and passes `"Source Sans 3"` as a bare family with no CSS fallback stack, skipping the CSS it would otherwise inject; typst resolves fonts itself and discards CSS.
 * `gt_opi()` gains `width`, a preset of `"auto"` (default), `"full"` (453px) or `"half"` (215px). It is applied before `...`, so a `table.width` passed through `...` still wins.
-* `gt_opi()` and `gt_base()` follow the Comms typography: the title is bold, left-aligned and `opi_red`, the subtitle is weight 600 italic in `opi_gray`, and body cells, column labels, spanners, footnotes and source notes are all `opi_gray` instead of `#333333`.
-* New exported `opi_gray` (`#595959`), the Comms body-text gray. It is not `palette_opi_main`'s grey (`#7f7f7f`), which is a chart mark colour.
+* `gt_opi()` and `gt_base()` follow the style guide typography: the title is bold, left-aligned and `opi_red`, the subtitle is weight 600 italic in `opi_gray`, and body cells, column labels, spanners, footnotes and source notes are all `opi_gray` instead of `#333333`.
+* New exported `opi_gray` (`#595959`), the style-guide body-text gray. It is not `palette_opi_main`'s grey (`#7f7f7f`), which is a chart mark colour.
+* New exported `palette_opi_extended`, all fourteen guide colours in order. `palette_opi_main` is defined as its first five, so the two cannot drift.
+* New exported `opi_subhead_text()` returns the subtitle style the theme uses: `"Source Sans 3 SemiBold"` with `face = "italic"`, falling back to the plot's own family with `face = "italic"` when `base_family` is something else.
+* `theme_opi()` and `theme_opi_base()` follow the style guide: title bold in `opi_red`, left, with `plot.title.position = "plot"`; subtitle semibold italic in `opi_gray`; base text, axis titles and caption regular in `opi_gray`, with the caption left-aligned at the plot edge; legend at the top, left-justified, with no title; and a white plot background with no outline.
+* `theme_opi()` still returns the theme plus both scales, but the object is now classed, so `theme_opi()$plot.subtitle` reads through to the theme's own elements while `+ theme_opi()` keeps applying the scales.
 
 ## Typography and rendering
 

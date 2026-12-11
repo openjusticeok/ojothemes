@@ -7,9 +7,7 @@
 palette_opi_main
 }
 \description{
-OPI Palettes
-}
-\details{
-A vector with hex-color codes that correspond to the extended color palette outlined in the OK Policy Data Visualization Style Guide.
-\url{http://openjusticeok.github.io/styleguide/}
+The five core colours of the extended palette: dark blue, light blue, red,
+yellow and grey. Use these when a chart needs a handful of brand colours;
+\code{palette_opi_extended} has the rest.
 }

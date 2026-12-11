@@ -1,3 +1,36 @@
+#' Subtitle text for OPI plots
+#'
+#' @description
+#' The subtitle style the OPI theme uses: italic semibold. The semibold faces are
+#' registered under their own family ("Source Sans 3 SemiBold") because
+#' `systemfonts::register_font()` has one weight slot per family, so a 600 face
+#' cannot live inside "Source Sans 3" without displacing the 400/700 pair. For
+#' any other family the weight falls back to the regular face and only the italic
+#' is applied.
+#'
+#' @param base_family The family the plot is set in. Only "Source Sans 3" has a
+#'   registered semibold family to switch to.
+#' @param ... Further arguments passed to [ggplot2::element_text()].
+#'
+#' @return A [ggplot2::element_text()] object.
+#' @examples
+#' \dontrun{
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
+#'   ggplot2::labs(subtitle = "Semibold italic") +
+#'   ggplot2::theme(plot.subtitle = opi_subhead_text())
+#' }
+#' @export
+opi_subhead_text <- function(base_family = "Source Sans 3", ...) {
+  family <- if (identical(base_family, "Source Sans 3")) {
+    "Source Sans 3 SemiBold"
+  } else {
+    base_family
+  }
+
+  ggplot2::element_text(family = family, face = "italic", ...)
+}
+
 #' A [ggplot2] theme formatted in the Oklahoma Policy Institute style
 #'
 #' \code{theme_opi} provides a [ggplot2] theme formatted according to the
@@ -15,24 +48,25 @@ theme_opi_base <- function(base_size = 16,
                             base_rect_size = 0.5) {
 
   ggplot2::theme(
-    line = ggplot2::element_line(colour = "#333333",
+    line = ggplot2::element_line(colour = opi_gray,
                                  linewidth = base_line_size,
                                  linetype = 1L,
                                  lineend = "butt"),
-    rect = ggplot2::element_rect(fill = "#ffffff",
+    rect = ggplot2::element_rect(fill = "#FFFFFF",
                                  colour = NA,
                                  linewidth = base_rect_size,
                                  linetype = 1L),
     text = ggplot2::element_text(family = base_family,
                                  face = "plain",
-                                 colour = "#333333",
+                                 colour = opi_gray,
                                  size = base_size,
                                  angle = 0,
                                  lineheight = 0.9,
                                  margin = ggplot2::margin(),
                                  debug = FALSE),
     panel.background = ggplot2::element_blank(),
-    plot.background = ggplot2::element_blank(),
+    # white page, no outline around it
+    plot.background = ggplot2::element_rect(fill = "#FFFFFF", colour = NA),
     legend.background = ggplot2::element_rect(fill = "transparent", colour = NA),
     legend.key = ggplot2::element_rect(fill = "transparent", colour = NA),
     legend.key.spacing.x = ggplot2::unit(12L, "pt"),
@@ -47,16 +81,16 @@ theme_opi_base <- function(base_size = 16,
       size = ggplot2::rel(2),
       face = "bold",
       hjust = 0,
-      color = palette_opi_main[3],
+      color = opi_red,
       lineheight = 0.7,
       margin = ggplot2::margin(0, 0, 6, 0, "pt")
     ),
     plot.title.position = "plot",
-    plot.subtitle = ggplot2::element_text(
+    plot.subtitle = opi_subhead_text(
+      base_family,
       size = ggplot2::rel(1.66),
-      face = "bold.italic",
+      colour = opi_gray,
       hjust = 0,
-      family = base_family,
       lineheight = 0.7,
       margin = ggplot2::margin(0, 0, 18, 0, "pt")
     ),
@@ -64,16 +98,17 @@ theme_opi_base <- function(base_size = 16,
     plot.caption = ggplot2::element_text(
       size = ggplot2::rel(1.2),
       lineheight = 0.75,
-      face = "italic",
-      hjust = 1,
+      face = "plain",
+      hjust = 0,
       margin = ggplot2::margin(18, 0, 0, 0, "pt")
     ),
     legend.title = ggplot2::element_blank(),
+    legend.justification = "left",
     legend.text = ggplot2::element_text(size = ggplot2::rel(1.16)),
     legend.margin = ggplot2::margin(0, 0, 0, 0),
     axis.title = ggplot2::element_text(
       size = ggplot2::rel(1.16),
-      face = "bold",
+      face = "plain",
       hjust = 0.5,
     ),
     axis.title.y = ggplot2::element_text(
@@ -85,10 +120,10 @@ theme_opi_base <- function(base_size = 16,
       hjust = 0.5
     ),
     axis.line.x.bottom = ggplot2::element_line(
-      color = "#333333",
+      color = opi_gray,
     ),
     axis.ticks = ggplot2::element_line(
-      color = "#333333",
+      color = opi_gray,
     ),
     axis.ticks.y = ggplot2::element_blank(),
     strip.background = ggplot2::element_blank(),
@@ -124,11 +159,28 @@ theme_opi <- function(base_size = 14,
   scale_color_opi <- ojothemes::scale_color_opi()
   scale_fill_opi <- ojothemes::scale_fill_opi()
 
-  # Wrap everything together so that the scales are also applied w/ the theme
-  list(
-    theme_opi_base,
-    scale_color_opi,
-    scale_fill_opi
+  # Wrap everything together so that the scales are also applied w/ the theme.
+  # The class is what lets `theme_opi()$plot.subtitle` reach the theme's own
+  # elements while `+` still treats the object as the list of things to add.
+  structure(
+    list(
+      theme_opi_base,
+      scale_color_opi,
+      scale_fill_opi
+    ),
+    class = c("theme_opi", "list")
   )
 
+}
+
+#' @method $ theme_opi
+#' @export
+`$.theme_opi` <- function(x, name) {
+  # theme_opi() hands back a list so `+ theme_opi()` applies the theme and both
+  # scales at once. Reading through `$` falls back to the theme object, so the
+  # elements stay inspectable by name.
+  named <- names(x)
+  if (!is.null(named) && name %in% named) return(.subset2(x, name))
+
+  x[[1]][[name]]
 }

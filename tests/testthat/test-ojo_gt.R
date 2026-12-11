@@ -34,12 +34,12 @@ test_that("gt_opi returns a gt table with the OPI styles applied", {
   expect_match(html, "Brancen Gregory", fixed = TRUE)
 })
 
-test_that("the title and subtitle carry the Comms typography", {
+test_that("the title and subtitle carry the style guide typography", {
   html <- gt_opi_html(demo_table_data(),
                       title = "A demo table",
                       subtitle = "Towards beauty in our tables",
                       embed_fonts = FALSE,
-                      id = "comms")
+                      id = "typography")
 
   title_cell <- regmatches(
     html, regexpr('<td[^>]*class="gt_heading gt_title[^"]*"[^>]*>', html)
@@ -48,7 +48,7 @@ test_that("the title and subtitle carry the Comms typography", {
     html, regexpr('<td[^>]*class="gt_heading gt_subtitle[^"]*"[^>]*>', html)
   )
 
-  # title: Comms red, bold, left
+  # title: style-guide red, bold, left
   expect_match(title_cell, "color: #972421", fixed = TRUE)
   expect_match(title_cell, "font-weight: bold", fixed = TRUE)
   expect_match(title_cell, "text-align: left", fixed = TRUE)
@@ -59,7 +59,7 @@ test_that("the title and subtitle carry the Comms typography", {
   expect_match(subtitle_cell, "font-style: italic", fixed = TRUE)
 })
 
-test_that("body, labels and notes use the Comms gray", {
+test_that("body, labels and notes use the style guide gray", {
   html <- gt_opi_html(demo_table_data(),
                       analyst_name = "Brancen Gregory",
                       source = ojo_source_text("oscn"),
@@ -70,7 +70,7 @@ test_that("body, labels and notes use the Comms gray", {
   expect_false(grepl("#333333", html, fixed = TRUE))
 })
 
-test_that("width presets render the Comms pixel widths", {
+test_that("width presets render 453px and 215px", {
   expect_match(gt_opi_html(demo_table_data(), embed_fonts = FALSE, width = "full"),
                "width: 453px", fixed = TRUE)
   expect_match(gt_opi_html(demo_table_data(), embed_fonts = FALSE, width = "half"),

@@ -29,7 +29,7 @@ ojo_set_theme <- function(theme = "opi",
 
   base_family <- "Source Sans 3"
   default_color <- ojothemes::opi_blue
-  default_palette <- ojothemes::palette_opi_main
+  default_palette <- ojothemes::palette_opi_extended
 
   # add base_family font to text and label geoms ---------------------------
   ggplot2::update_geom_defaults("text", list(family = base_family))

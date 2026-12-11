@@ -1,7 +1,7 @@
-# The vdiffr fixtures cannot guard this: vdiffr renders every plot with its own
-# normalised font metrics, so a theme's typeface and sizes never reach the SVG
-# (a base_size 30 theme still snapshots at 11px). These tests are the real check
-# that .onLoad() put the vendored families in front of the graphics devices.
+# vdiffr rewrites font families to `sans` in the SVGs it writes, and renders
+# with the default session theme, so a fixture cannot show which typeface (or
+# theme) a plot asked for. These tests are the real check that .onLoad() put the
+# vendored families in front of the graphics devices.
 
 test_that("Source Sans 3 resolves after the namespace loads", {
   matched <- systemfonts::match_fonts("Source Sans 3")
