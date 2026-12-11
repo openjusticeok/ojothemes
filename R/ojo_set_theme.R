@@ -1,7 +1,10 @@
 #' Use Oklahoma Policy Institute [ggplot2] themes
 #'
-#' \code{ojo_set_theme} provides a [ggplot2] theme formatted according to the
-#' Oklahoma Policy Institute style guide, with sensible defaults.
+#' \code{ojo_set_theme} sets the [ggplot2] theme formatted according to the
+#' Oklahoma Policy Institute style guide for the rest of the session. It writes
+#' no global geom defaults and no global scale options: everything a plot needs
+#' lives in the theme object, so there is no state to restore beyond the theme
+#' itself.
 #'
 #' @param theme The theme you wish to use. Currently only "opi" is available.
 #' @param base_size The base font size for the theme. All fonts are relative to
@@ -11,6 +14,10 @@
 #' @param base_rect_size The base rect size for the theme. All rect sizes are
 #' relative to this value.
 #' @param scale Unused. Retained for backwards compatibility.
+#'
+#' @return Invisibly, the theme that was in place before the call, so a script or
+#' a test can put the session back: `old <- ojo_set_theme();
+#' on.exit(ggplot2::set_theme(old))`.
 #'
 #' @md
 #' @export
@@ -22,46 +29,12 @@ ojo_set_theme <- function(theme = "opi",
 
   rlang::arg_match(theme, "opi")
 
-  ggplot2::theme_set(theme_opi_base(base_size = base_size,
-                                    base_family = "Source Sans 3",
-                                    base_line_size = base_line_size,
-                                    base_rect_size = base_rect_size))
-
-  base_family <- "Source Sans 3"
-  default_color <- ojothemes::opi_blue
-  default_palette <- ojothemes::palette_opi_extended
-
-  # add base_family font to text and label geoms ---------------------------
-  ggplot2::update_geom_defaults("text", list(family = base_family))
-  ggplot2::update_geom_defaults("label", list(family = base_family))
-  # ggplot2::update_geom_defaults("text_repel", list(family = base_family)) # Keep ggrepel in this?
-  # ggplot2::update_geom_defaults("label_repel", list(family = base_family))
-
-  # set default color scales  ----------------------------------------------
-  options(
-    ggplot2.continuous.colour = "gradient",
-    ggplot2.continuous.fill = "gradient",
-    # Set default fill / color scales to match the theme
-    ggplot2.discrete.fill = default_palette,
-    ggplot2.discrete.colour = default_palette
+  # set_theme() hands back what it replaced, which is the whole of what this
+  # helper needs to undo -- there is no geom or scale state to unwind.
+  ggplot2::set_theme(
+    theme_opi(base_size = base_size,
+              base_family = "Source Sans 3",
+              base_line_size = base_line_size,
+              base_rect_size = base_rect_size)
   )
-
-  # set default colors for monochromatic geoms ------------------------------
-  ggplot2::update_geom_defaults("bar", list(fill = default_color))
-  # Update the default color for the narrower version of geom_col()
-  ggplot2::update_geom_defaults("colOPI", list(fill = default_color))
-  ggplot2::update_geom_defaults("point", list(colour = default_color))
-  ggplot2::update_geom_defaults("line", list(colour = default_color))
-  ggplot2::update_geom_defaults("step", list(colour = default_color))
-  ggplot2::update_geom_defaults("path", list(colour = default_color))
-  ggplot2::update_geom_defaults("boxplot", list(fill = default_color))
-  ggplot2::update_geom_defaults("density", list(fill = default_color))
-  ggplot2::update_geom_defaults("violin", list(fill = default_color))
-
-  # set default colors for monochromatic stats ------------------------------
-  ggplot2::update_stat_defaults("count", list(fill = default_color))
-  ggplot2::update_stat_defaults("boxplot", list(fill = default_color))
-  ggplot2::update_stat_defaults("density", list(fill = default_color))
-  ggplot2::update_stat_defaults("ydensity", list(fill = default_color))
-
 }

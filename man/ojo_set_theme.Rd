@@ -26,7 +26,14 @@ relative to this value.}
 
 \item{scale}{Unused. Retained for backwards compatibility.}
 }
+\value{
+Invisibly, the theme that was in place before the call, so a script or
+a test can put the session back: \verb{old <- ojo_set_theme(); on.exit(ggplot2::set_theme(old))}.
+}
 \description{
-\code{ojo_set_theme} provides a \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
-Oklahoma Policy Institute style guide, with sensible defaults.
+\code{ojo_set_theme} sets the \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
+Oklahoma Policy Institute style guide for the rest of the session. It writes
+no global geom defaults and no global scale options: everything a plot needs
+lives in the theme object, so there is no state to restore beyond the theme
+itself.
 }

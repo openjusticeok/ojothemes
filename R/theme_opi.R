@@ -33,8 +33,10 @@ opi_subhead_text <- function(base_family = "Source Sans 3", ...) {
 
 #' A [ggplot2] theme formatted in the Oklahoma Policy Institute style
 #'
-#' \code{theme_opi} provides a [ggplot2] theme formatted according to the
-#' Oklahoma Policy Institute style guide for web, with sensible defaults.
+#' \code{theme_opi_base} provides a [ggplot2] theme formatted according to the
+#' Oklahoma Policy Institute style guide for web, with sensible defaults. It also
+#' carries the OPI palettes and geom defaults, which in ggplot2 4.0 live in the
+#' theme rather than in global state.
 #'
 #' @md
 #' @param base_family The font family to use; Source Sans 3 is the default.
@@ -129,6 +131,48 @@ theme_opi_base <- function(base_size = 16,
     strip.background = ggplot2::element_blank(),
     strip.text = ggplot2::element_text(face = "bold"),
 
+    # ggplot2 4.0 reads both the palettes and the geom defaults out of the theme,
+    # so an OPI plot needs no global state: `+ theme_opi()` makes the scales draw
+    # from the guide palette and the marks take OPI colours, and nothing has to
+    # be left behind in options() or in ggplot2's geom prototypes.
+    palette.colour.discrete = palette_opi_extended,
+    palette.fill.discrete = palette_opi_extended,
+    # A continuous palette is a vector to interpolate between, not one of the
+    # colorRampPalette(n) functions `opi_*_palette` holds.
+    palette.colour.continuous = c(opi_blue_light, opi_blue),
+    palette.fill.continuous = c(opi_blue_light, opi_blue),
+
+    # Geom defaults. The root element carries the semantic tokens only. Setting
+    # `colour` or `fill` here would override every geom's own ink/paper/accent
+    # mixing, and the catalog then needs an override per geom to undo it -- blue
+    # type, blue label boxes, blue outlines on polygons and reference lines, a blue
+    # median line inside a blue box. With the tokens left alone, text and labels
+    # take ink on paper, rects keep ggplot2's `colour %||% NA`, and structural
+    # marks (hline, vline, abline, errorbar, rug, crossbar) stay neutral gray.
+    geom = ggplot2::element_geom(
+      family = base_family,
+      ink = opi_gray,
+      paper = "#FFFFFF",
+      accent = opi_blue,
+      # geoms that have a linewidth aesthetic (paths, segments, smooths) inherit
+      # the theme's line weight; the base default matches ggplot2's own 0.5
+      linewidth = base_line_size
+    ),
+    # The primary single-series data marks opt in to OPI blue instead. Each element
+    # lands on a whole ggproto family: geom.bar carries col and histogram,
+    # geom.path carries line, step, freqpoly, contour and quantile, geom.area
+    # carries density, geom.point carries jitter and count. GeomColOPI needs no
+    # entry -- its own default_aes resolves `fill %||% accent`.
+    geom.bar = ggplot2::element_geom(fill = opi_blue),
+    geom.point = ggplot2::element_geom(colour = opi_blue),
+    geom.path = ggplot2::element_geom(colour = opi_blue),
+    geom.area = ggplot2::element_geom(fill = opi_blue),
+    geom.violin = ggplot2::element_geom(fill = opi_blue),
+    # a filled box, but a tint rather than the full blue; `colour` is explicit
+    # because the median line and the box edge are drawn in it, and the ink/paper
+    # mix ggplot2 would use there is lighter than opi_gray
+    geom.boxplot = ggplot2::element_geom(fill = opi_blue_light, colour = opi_gray),
+
     complete = TRUE
   )
 }
@@ -136,8 +180,14 @@ theme_opi_base <- function(base_size = 16,
 #' A [ggplot2] theme formatted in the Oklahoma Policy Institute style
 #'
 #' \code{theme_opi} provides a [ggplot2] theme formatted according to the
-#' Oklahoma Policy Institute style guide for web, with sensible defaults,
-#' and also inclusdes the OPI fill and color scales.
+#' Oklahoma Policy Institute style guide for web, with sensible defaults. The
+#' OPI palettes and geom defaults live in the theme itself, so adding it to a
+#' plot is enough to get guide colours from the default scales and OPI blue from
+#' an uncoloured [ggplot2::geom_point()] or [ggplot2::geom_line()]. It returns a
+#' plain [ggplot2::theme()] object: `theme_opi()$plot.subtitle` reads normally and
+#' [ggplot2::theme()] additions layer on top. [scale_color_opi()] and
+#' [scale_fill_opi()] remain available when a plot needs the palette on one
+#' aesthetic only.
 #'
 #' @md
 #' @param base_family The font family to use; Source Sans 3 is the default.
@@ -150,37 +200,10 @@ theme_opi <- function(base_size = 14,
                        base_line_size = 0.5,
                        base_rect_size = 0.5) {
 
-  theme_opi_base <- theme_opi_base(base_size = base_size,
-                                     base_family = base_family,
-                                     base_line_size = base_line_size,
-                                     base_rect_size = base_rect_size)
-
-  # Set scales to use opi palettes
-  scale_color_opi <- ojothemes::scale_color_opi()
-  scale_fill_opi <- ojothemes::scale_fill_opi()
-
-  # Wrap everything together so that the scales are also applied w/ the theme.
-  # The class is what lets `theme_opi()$plot.subtitle` reach the theme's own
-  # elements while `+` still treats the object as the list of things to add.
-  structure(
-    list(
-      theme_opi_base,
-      scale_color_opi,
-      scale_fill_opi
-    ),
-    class = c("theme_opi", "list")
-  )
-
-}
-
-#' @method $ theme_opi
-#' @export
-`$.theme_opi` <- function(x, name) {
-  # theme_opi() hands back a list so `+ theme_opi()` applies the theme and both
-  # scales at once. Reading through `$` falls back to the theme object, so the
-  # elements stay inspectable by name.
-  named <- names(x)
-  if (!is.null(named) && name %in% named) return(.subset2(x, name))
-
-  x[[1]][[name]]
+  # The palettes and geom defaults are part of the theme in ggplot2 4.0, so this
+  # is the base theme and no longer a wrapper that smuggles scales alongside it.
+  theme_opi_base(base_size = base_size,
+                 base_family = base_family,
+                 base_line_size = base_line_size,
+                 base_rect_size = base_rect_size)
 }

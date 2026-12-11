@@ -11,6 +11,18 @@ GeomColOPI <- ggplot2::ggproto(
   ggplot2::GeomRect,
   required_aes = c("x", "y"),
 
+  # Aesthetics are resolved from the plot's theme, which is where ggplot2 4.0
+  # keeps geom defaults. `fill %||% accent` is what makes a bare geom_col() take
+  # the theme's OPI blue instead of ggplot2's ink-paper mix. A fill that is mapped
+  # to a variable still goes through the scale as before.
+  default_aes = ggplot2::aes(
+    fill = ggplot2::from_theme(fill %||% accent),
+    colour = ggplot2::from_theme(colour %||% NA),
+    linewidth = ggplot2::from_theme(borderwidth),
+    linetype = ggplot2::from_theme(bordertype),
+    alpha = NA
+  ),
+
   setup_data = function(data, params) {
     data$width <- data$width %||%
       params$width %||% (ggplot2::resolution(data$x, FALSE) * 0.7) # Set to 70% of resolution rather than default 90%
@@ -112,11 +124,11 @@ geom_line <- function(mapping = NULL, linewidth = 1.5, ...) {
 #'
 #' @md
 #' @param mapping mapping from ggplot2
-#' @param size line size
+#' @param linewidth line size
 #' @param ... other arguments passed to \code{geom_step()}
 #' @export
-geom_step <- function(mapping = NULL, size = 1, ...) {
-  ggplot2::geom_step(mapping = mapping, size = size, ...)
+geom_step <- function(mapping = NULL, linewidth = 1, ...) {
+  ggplot2::geom_step(mapping = mapping, linewidth = linewidth, ...)
 }
 
 #' geom_path in the OK Policy style
@@ -125,11 +137,11 @@ geom_step <- function(mapping = NULL, size = 1, ...) {
 #'
 #' @md
 #' @param mapping mapping from ggplot2
-#' @param size line size
+#' @param linewidth line size
 #' @param ... other arguments passed to \code{geom_path()}
 #' @export
-geom_path <- function(mapping = NULL, size = 1, ...) {
-  ggplot2::geom_path(mapping = mapping, size = size, ...)
+geom_path <- function(mapping = NULL, linewidth = 1, ...) {
+  ggplot2::geom_path(mapping = mapping, linewidth = linewidth, ...)
 }
 
 #' geom_point in the OK Policy style

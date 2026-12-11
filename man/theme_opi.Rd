@@ -22,6 +22,12 @@ theme_opi(
 }
 \description{
 \code{theme_opi} provides a \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
-Oklahoma Policy Institute style guide for web, with sensible defaults,
-and also inclusdes the OPI fill and color scales.
+Oklahoma Policy Institute style guide for web, with sensible defaults. The
+OPI palettes and geom defaults live in the theme itself, so adding it to a
+plot is enough to get guide colours from the default scales and OPI blue from
+an uncoloured \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}} or \code{\link[ggplot2:geom_line]{ggplot2::geom_line()}}. It returns a
+plain \code{\link[ggplot2:theme]{ggplot2::theme()}} object: \code{theme_opi()$plot.subtitle} reads normally and
+\code{\link[ggplot2:theme]{ggplot2::theme()}} additions layer on top. \code{\link[=scale_color_opi]{scale_color_opi()}} and
+\code{\link[=scale_fill_opi]{scale_fill_opi()}} remain available when a plot needs the palette on one
+aesthetic only.
 }

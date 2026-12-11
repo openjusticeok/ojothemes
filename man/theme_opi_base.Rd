@@ -21,6 +21,8 @@ theme_opi_base(
 \item{base_rect_size}{The base rect size to use; 0.5 is the default.}
 }
 \description{
-\code{theme_opi} provides a \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
-Oklahoma Policy Institute style guide for web, with sensible defaults.
+\code{theme_opi_base} provides a \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
+Oklahoma Policy Institute style guide for web, with sensible defaults. It also
+carries the OPI palettes and geom defaults, which in ggplot2 4.0 live in the
+theme rather than in global state.
 }

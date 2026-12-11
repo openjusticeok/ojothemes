@@ -4,12 +4,12 @@
 \alias{geom_step}
 \title{geom_step in the OK Policy style}
 \usage{
-geom_step(mapping = NULL, size = 1, ...)
+geom_step(mapping = NULL, linewidth = 1, ...)
 }
 \arguments{
 \item{mapping}{mapping from ggplot2}
 
-\item{size}{line size}
+\item{linewidth}{line size}
 
 \item{...}{other arguments passed to \code{geom_step()}}
 }

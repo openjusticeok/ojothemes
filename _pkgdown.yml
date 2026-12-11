@@ -5,8 +5,8 @@ template:
 reference:
 - title: ggplot2 themes
   desc: >
-    `theme_opi()` applies the theme and the OPI color scales together;
-    `theme_opi_base()` is the theme on its own.
+    `theme_opi()` applies the theme, the OPI palettes and the OPI geom defaults
+    together; `theme_opi_base()` is the same theme at a larger base size.
   contents:
   - theme_opi
   - theme_opi_base

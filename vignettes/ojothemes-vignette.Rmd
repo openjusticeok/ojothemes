@@ -79,7 +79,7 @@ Next, let's actually apply our themes. There are two ways to do this: the first 
 p1 + theme_opi()
 ```
 
-This applies not just the theme / fonts, but the color / fill scales as well. If you want just the theme without the scales, you can do `p1 + theme_opi_base()`.
+This applies the theme, the fonts, the color / fill palettes and the geom defaults all at once, so an uncolored `geom_col()` or `geom_point()` comes out in OPI blue without any further setting. `p1 + theme_opi_base()` is the same theme at a larger base size; `scale_color_opi()` and `scale_fill_opi()` are there if you want the palette on one aesthetic only.
 
 The second way of applying a theme is by using `ojothemes::ojo_set_theme()`. This is probably going to be the most common way of doing things, since we're rarely going to want to use multiple themes in the same script / document / etc. Let's try that same graph in the "opi" theme this time:
 

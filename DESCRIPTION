@@ -31,7 +31,7 @@ Imports:
     base64enc,
     colorspace,
     dplyr,
-    ggplot2 (>= 3.5.0),
+    ggplot2 (>= 4.0.0),
     gt,
     lifecycle,
     ragg,
