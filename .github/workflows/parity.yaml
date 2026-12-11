@@ -93,17 +93,66 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install --cask font-source-sans-3
 
+      # The cask only moves the .ttf files into a font directory; fontd indexes them
+      # afterwards, out of band, through FSEvents, so R can start before CoreText
+      # knows the family exists. (That is why this check passed on two runs and
+      # failed on a third with nothing changed.) Register the files synchronously
+      # instead of waiting for fontd.
+      - name: Register the new faces with CoreText (macOS only)
+        if: runner.os == 'macOS'
+        run: |
+          if ! command -v swift >/dev/null 2>&1; then
+            echo "no swift toolchain on this runner; leaving registration to fontd"
+            exit 0
+          fi
+
+          cat > /tmp/register-fonts.swift <<'SWIFT'
+          import CoreText
+          import Foundation
+
+          let home = FileManager.default.homeDirectoryForCurrentUser
+          let dirs = [home.appendingPathComponent("Library/Fonts"),
+                      URL(fileURLWithPath: "/Library/Fonts")]
+          let faces = dirs.flatMap { dir -> [URL] in
+            let contents = (try? FileManager.default.contentsOfDirectory(
+              at: dir, includingPropertiesForKeys: nil)) ?? []
+            return contents.filter { $0.lastPathComponent.hasPrefix("SourceSans3") }
+          }
+
+          if faces.isEmpty {
+            // Not a failure: the poll below is the gate and has the better dump.
+            // This only means the cask put the files somewhere unexpected, and
+            // fontd may still index them on its own schedule.
+            print("no SourceSans3 files in \(dirs.map(\.path).joined(separator: " or "))")
+          }
+
+          for url in faces {
+            var error: Unmanaged<CFError>?
+            let registered = CTFontManagerRegisterFontsForURL(url as CFURL, .user, &error)
+            // false with an "already registered" error is the normal case when
+            // fontd won the race; the family is available either way
+            let message = error?.takeRetainedValue().localizedDescription ?? "ok"
+            print("\(url.lastPathComponent) registered=\(registered) \(message)")
+          }
+          SWIFT
+          swift /tmp/register-fonts.swift
+
       # The test is only meaningful if the family really is installed, so assert
-      # that before trusting the result. fontd is asynchronous, so poll for a few
-      # seconds rather than racing it -- and on a timeout print what *is* there, so
-      # a failure says whether the files never landed or fontd registered them
-      # under another name.
+      # that before trusting the result. Poll rather than racing fontd, and reset
+      # systemfonts' in-process cache each time: without it every iteration
+      # re-reads the snapshot taken by the first call, so a late registration would
+      # never be seen. On a timeout, print what *is* there, so a failure says
+      # whether the files never landed or CoreText registered another family name.
       - name: The OS now provides Source Sans 3
         if: runner.os == 'macOS'
         shell: Rscript {0}
         run: |
           installed <- FALSE
           for (attempt in seq_len(15)) {
+            # systemfonts caches the OS font list for the life of the session, so
+            # every iteration without this would re-read the empty snapshot taken
+            # by the first one
+            systemfonts::reset_font_cache()
             system_fonts <- systemfonts::system_fonts()
             if ("Source Sans 3" %in% system_fonts$family) {
               installed <- TRUE
