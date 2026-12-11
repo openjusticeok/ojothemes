@@ -1,0 +1,165 @@
+# Cross-OS parity: render the gallery on Linux and macOS, then compare the two.
+#
+# The point is not "do the bytes match" -- Chromium renders text through CoreText on
+# macOS and FreeType/Skia on Linux, so a table PNG can never be byte-identical
+# across the two. The point is that the things that *must* match do, and that
+# everything else is measured instead of assumed:
+#
+#   - gt HTML tables: byte-identical for the same sequence of gt_opi() calls
+#   - SVG and ragg PNGs: identical pixels (the flake pins freetype/harfbuzz, and
+#     both writers read the same vendored TTFs)
+#   - every PNG: identical dimensions, colour type and pHYs
+#   - Chromium PNGs: reported max/RMSE, failed only above the tolerance
+#
+# The macOS job also installs Source Sans 3 into the OS before the tests run, so
+# the "private alias is immune to shadowing" claim is exercised rather than
+# assumed: systemfonts refuses to replace an installed family, which is exactly
+# the situation the alias exists for.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+name: parity.yaml
+
+permissions: read-all
+
+jobs:
+  render:
+    name: render (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+      # Same ojodb secrets as pkgdown.yaml: the vignette knits against the
+      # production database, so `R CMD check` needs them to rebuild vignettes.
+      OJO_DRIVER: ${{ secrets.OJO_DRIVER }}
+      OJO_DATABASE: ${{ secrets.OJO_DATABASE }}
+      OJO_HOST: ${{ secrets.OJO_HOST }}
+      OJO_PORT: ${{ secrets.OJO_PORT }}
+      OJO_USER: ${{ secrets.OJO_USER }}
+      OJO_PASS: ${{ secrets.OJO_PASS }}
+      OJO_SSL_MODE: ${{ secrets.OJO_SSL_MODE }}
+      OJO_SSL_CERT_BASE64: ${{ secrets.OJO_SSL_CERT_BASE64 }}
+      OJO_SSL_ROOT_CERT_BASE64: ${{ secrets.OJO_SSL_ROOT_CERT_BASE64 }}
+      OJO_SSL_KEY_BASE64: ${{ secrets.OJO_SSL_KEY_BASE64 }}
+      OJO_SSL_CERT: ${{ github.workspace }}/certs/client-cert.pem
+      OJO_SSL_ROOT_CERT: ${{ github.workspace }}/certs/server-ca.pem
+      OJO_SSL_KEY: ${{ github.workspace }}/certs/client-key.pk8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::devtools
+            any::png
+            any::chromote
+            local::.
+          needs: check
+
+      - name: Decode the ojodb certificates
+        shell: bash
+        run: |
+          mkdir -p certs
+          echo "$OJO_SSL_CERT_BASE64" | base64 --decode > certs/client-cert.pem
+          echo "$OJO_SSL_ROOT_CERT_BASE64" | base64 --decode > certs/server-ca.pem
+          echo "$OJO_SSL_KEY_BASE64" | base64 --decode > certs/client-key.pk8
+          chmod 0600 certs/client-key.pk8
+
+      # Table PNGs need a browser. Both runner images ship Chrome, but a missing
+      # one would silently turn the table tests into skips, so fail here instead.
+      - name: A headless browser is available
+        shell: Rscript {0}
+        run: |
+          chrome <- chromote::find_chrome()
+          message("chrome: ", chrome)
+          stopifnot(file.exists(chrome))
+
+      - name: Install Source Sans 3 into the OS (macOS only)
+        if: runner.os == 'macOS'
+        run: brew install --cask font-source-sans-3
+
+      # The test is only meaningful if the family really is installed, so assert
+      # that before trusting the result.
+      - name: The OS now provides Source Sans 3
+        if: runner.os == 'macOS'
+        shell: Rscript {0}
+        run: |
+          installed <- "Source Sans 3" %in% systemfonts::system_fonts()$family
+          if (!installed) stop("the cask did not register the family; the shadowing test would prove nothing")
+
+      - name: Fonts and rendering parity
+        run: Rscript -e 'testthat::test_local(filter = "fonts|rendering-parity|theme_opi")'
+
+      - name: Tests
+        run: Rscript -e 'devtools::test()'
+
+      # With the secrets the check is the full one. Without them (a fork PR) the
+      # vignette cannot knit, so vignettes are skipped and the two resulting
+      # warnings are expected -- anything else fails the job.
+      - name: Check
+        shell: Rscript {0}
+        run: |
+          has_db <- nzchar(Sys.getenv("OJO_HOST"))
+          res <- devtools::check(
+            cran = FALSE, error_on = "never", quiet = TRUE,
+            build_args = if (!has_db) "--no-build-vignettes",
+            args = if (!has_db) "--no-vignettes"
+          )
+          print(res)
+          if (length(res$errors) > 0L) stop("R CMD check reported errors")
+          expected <- c(
+            "Files in the 'vignettes' directory but no files in 'inst/doc'",
+            "Directory 'inst/doc' does not exist"
+          )
+          seen <- vapply(res$warnings, function(w) w$message, character(1))
+          unexpected <- setdiff(seen, expected)
+          if (length(unexpected) > 0L) stop("unexpected warnings: ", paste(unexpected, collapse = "; "))
+          if (has_db && length(res$warnings) > 0L) stop("warnings with the full check: ", paste(seen, collapse = "; "))
+
+      - name: Render the gallery
+        run: Rscript dev/gallery.R "artifacts/${{ runner.os }}"
+
+      - name: Upload the artifact set
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os }}
+          path: artifacts/${{ runner.os }}
+          if-no-files-found: error
+
+  compare:
+    name: compare (Linux vs macOS)
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::png
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          path: artifacts
+
+      - name: Compare the two renders
+        run: Rscript .github/parity/compare.R artifacts/Linux artifacts/macOS

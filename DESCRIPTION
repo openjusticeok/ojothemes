@@ -25,6 +25,7 @@ Description: This package contains themes for ggplot2 plots and gt tables that f
 License: GPL (>= 3) + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+RdMacros: lifecycle
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -40,15 +41,18 @@ Imports:
     systemfonts,
     tidyselect
 Suggests:
+    chromote,
     ggrepel,
     knitr,
     lubridate,
     ojodb,
+    png,
     rmarkdown,
     svglite,
     testthat (>= 3.0.0),
     tibble,
     vdiffr,
+    webshot2,
     withr
 Remotes:
     openjusticeok/ojodb

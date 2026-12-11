@@ -34,14 +34,17 @@
 
           # Suggests used by vignettes/tests; needed for `devtools::check()`.
           rSuggests = with pkgs.rPackages; [
+            chromote
             ggrepel
             knitr
             lubridate
+            png
             rmarkdown
             svglite
             testthat
             tibble
             vdiffr
+            webshot2
             withr
           ];
 
@@ -51,6 +54,7 @@
             rcmdcheck
             pkgload
             pkgbuild
+            covr
           ];
 
           ojodb = inputs.ojodb.packages.${system}.ojodb;

@@ -152,3 +152,42 @@ test_that("Typst output drops the CSS and the fallback stack", {
   expect_match(html, "font-family: 'Source Sans 3'", fixed = TRUE)
   expect_false(grepl("system-ui", html, fixed = TRUE))
 })
+
+test_that("table type is the theme's type scale, in points", {
+  html <- gt_opi_html(demo_table_data(), title = "T", subtitle = "S",
+                      source = "ocdc", embed_fonts = FALSE)
+  sizes <- unique(unlist(regmatches(html, gregexpr("font-size: [0-9.]+pt", html))))
+
+  # every size is set explicitly, in points, so gt cannot fall back to its own
+  # 125% / 85% / 90% relative overrides
+  expect_setequal(sizes, c("font-size: 17.6pt", "font-size: 12.65pt",
+                           "font-size: 11pt", "font-size: 9.35pt"))
+
+  # and they are the points the plot resolves to: 11 pt base times the shared
+  # scale. CSS and ragg both put a point at 4/3 px at 96 dpi, which is what makes
+  # a table and a figure sit at the same glyph height in a document.
+  theme_sizes <- vapply(
+    c("plot.title", "plot.subtitle", "text", "plot.caption"),
+    function(element) ggplot2::calc_element(element, theme_opi())$size,
+    numeric(1)
+  )
+  expect_equal(unname(theme_sizes), c(17.6, 12.65, 11, 9.35))
+})
+
+test_that("font_size is one knob over the whole table", {
+  html <- gt_opi_html(demo_table_data(), title = "T", embed_fonts = FALSE,
+                      font_size = 22)
+  sizes <- unique(unlist(regmatches(html, gregexpr("font-size: [0-9.]+pt", html))))
+
+  expect_setequal(sizes, c("font-size: 35.2pt", "font-size: 25.3pt",
+                           "font-size: 22pt", "font-size: 18.7pt"))
+})
+
+test_that("theme_opi() and gt_opi() default to the same base size", {
+  # the defaults are the symbol `opi_base_size`, so evaluate it where it lives
+  default_of <- function(f, arg) eval(formals(f)[[arg]], environment(f))
+
+  expect_identical(default_of(theme_opi, "base_size"), 11)
+  expect_identical(default_of(gt_base, "font_size"), 11)
+  expect_identical(default_of(gt_opi, "font_size"), 11)
+})

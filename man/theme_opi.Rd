@@ -5,16 +5,18 @@
 \title{A \link[ggplot2:ggplot2]{ggplot2} theme formatted in the Oklahoma Policy Institute style}
 \usage{
 theme_opi(
-  base_size = 14,
-  base_family = "Source Sans 3",
+  base_size = opi_base_size,
+  base_family = ss3_graphics_family,
   base_line_size = 0.5,
   base_rect_size = 0.5
 )
 }
 \arguments{
-\item{base_size}{The base font size to use; 14 is the default.}
+\item{base_size}{The base font size to use; 11 is the default.}
 
-\item{base_family}{The font family to use; Source Sans 3 is the default.}
+\item{base_family}{The font family to use; the vendored Source Sans 3, under
+the private alias ojothemes registers so an installed copy of the family
+cannot shadow it. See \code{\link[=ojo_font_dir]{ojo_font_dir()}}.}
 
 \item{base_line_size}{The base line size to use; 0.5 is the default.}
 
@@ -30,4 +32,10 @@ plain \code{\link[ggplot2:theme]{ggplot2::theme()}} object: \code{theme_opi()$pl
 \code{\link[ggplot2:theme]{ggplot2::theme()}} additions layer on top. \code{\link[=scale_color_opi]{scale_color_opi()}} and
 \code{\link[=scale_fill_opi]{scale_fill_opi()}} remain available when a plot needs the palette on one
 aesthetic only.
+}
+\details{
+The type scale is calibrated for the figure presets in \code{\link[=ojo_save_plot]{ojo_save_plot()}}:
+\code{base_size = 11} is 11 pt, about 14.7 px at 96 dpi, and the tightened \code{rel()}
+multipliers leave 36.5 \% of a 700 x 400 figure for text chrome -- down from
+51.6 \% -- with the rest for data.
 }

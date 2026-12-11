@@ -20,7 +20,7 @@ test_that("theme_opi() carries the style guide typography", {
   th <- theme_opi()
 
   # subtitle: the registered semibold family, italic
-  expect_equal(th$plot.subtitle$family, "Source Sans 3 SemiBold")
+  expect_equal(th$plot.subtitle$family, ss3_graphics_family_semibold)
   expect_equal(th$plot.subtitle$face, "italic")
   expect_equal(th$plot.subtitle$colour, opi_gray)
   expect_equal(th$plot.subtitle$hjust, 0)
@@ -60,7 +60,7 @@ test_that("theme_opi() is a plain ggplot2 theme, not a classed list", {
   expect_false(inherits(th, "theme_opi"))
 
   # elements read natively, and theme additions layer on top of a real theme
-  expect_equal(th$plot.subtitle$family, "Source Sans 3 SemiBold")
+  expect_equal(th$plot.subtitle$family, ss3_graphics_family_semibold)
   expect_s3_class(th + ggplot2::theme(legend.position = "bottom"), "theme")
   expect_equal((th + ggplot2::theme(legend.position = "bottom"))$legend.position,
                "bottom")
@@ -158,7 +158,7 @@ test_that("type and labels stay ink on paper", {
       ggplot2::geom_text() +
       theme_opi()
   )
-  expect_equal(unique(text_data$family), "Source Sans 3")
+  expect_equal(unique(text_data$family), ss3_graphics_family)
   expect_equal(unique(text_data$colour), opi_gray)
 
   label_data <- built(
@@ -236,7 +236,7 @@ test_that("filled marks keep their edge so no line vanishes into the fill", {
 })
 
 test_that("opi_subhead_text() degrades for other families", {
-  expect_equal(opi_subhead_text()$family, "Source Sans 3 SemiBold")
+  expect_equal(opi_subhead_text()$family, ss3_graphics_family_semibold)
   expect_equal(opi_subhead_text("Source Sans 3")$family, "Source Sans 3 SemiBold")
   expect_equal(opi_subhead_text("Source Sans 3")$face, "italic")
 

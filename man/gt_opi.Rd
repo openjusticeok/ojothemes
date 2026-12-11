@@ -8,7 +8,7 @@ gt_opi(
   data,
   title = NA,
   subtitle = NA,
-  font_size = 14,
+  font_size = opi_base_size,
   chosen_font = "Source Sans 3",
   format_cols = TRUE,
   analyst_name = NA,
@@ -26,7 +26,9 @@ gt_opi(
 
 \item{subtitle}{Optional. A subtitle for the table. Default is NA.}
 
-\item{font_size}{The font size for the table. Default is 14.}
+\item{font_size}{The base font size in points, passed to \code{\link[=gt_base]{gt_base()}}. The
+default matches \code{\link[=theme_opi]{theme_opi()}}'s \code{base_size}, so a table and a plot set side
+by side have the same glyph heights.}
 
 \item{chosen_font}{The font family to use. Default is Source Sans 3, the only
 family ojothemes ships bytes for. Any other value is named in the table's

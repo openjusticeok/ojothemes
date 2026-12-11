@@ -127,3 +127,64 @@ data |>
     format_cols = TRUE
   )
 ```
+
+## Persisting plots and tables
+
+Both halves of the package save through the same contract: the object comes
+first so it reads in a pipe, the size presets are the style guide's, output is 2x
+by default so it is sharp on a Retina display, and the function invisibly returns
+the path it wrote, which is what `{targets}` needs:
+
+```r
+tar_target(
+  fig,
+  plot_evictions(data) |> ojo_save_plot("inst/plots/evictions.png"),
+  format = "file"
+)
+
+tar_target(
+  tbl,
+  evictions_table(data) |> ojo_save_table("inst/tables/evictions.png"),
+  format = "file"
+)
+```
+
+A few things worth knowing:
+
+  * **Sizes.** `"standard"` is 700x400, `"wide"` 1000x400, `"tall"` 700x500 --
+    pixels at 96 dpi, so they double at the default `dpi = 192`. The PNG carries
+    that resolution in its `pHYs` chunk, which is what makes Word, Google Docs,
+    Typst and LaTeX lay the figure out at the size you meant. `ojo_plot_dims()`
+    returns the same numbers if you need them.
+  * **Background.** `bg = TRUE` (the default) keeps the white page the theme
+    paints; `bg = FALSE` gives a genuinely transparent PNG, and it also clears the
+    plot's own background, which otherwise covers the transparent canvas.
+  * **Formats.** PNG, JPEG and TIFF go through `ragg`; SVG through `svglite`,
+    with the vendored faces embedded by default (`embed_fonts = TRUE`) so the
+    file looks the same on a machine that does not have Source Sans 3; PDF
+    through `cairo_pdf()`, which resolves fonts through fontconfig rather than
+    R's font registry -- PDF is the one format where you need the family
+    installed to keep the typeface.
+  * **Tables.** `ojo_save_table()` fills in what `gt::gtsave()` leaves out: it
+    creates missing directories, sizes the browser viewport from the table's own
+    `width` preset, and stamps the 2x resolution into the PNG, because Chromium
+    writes no `pHYs` chunk at all and a 2x table would otherwise paste into a
+    document at double its intended size.
+
+### Quarto, knitr and Typst
+
+A stock chunk is a 7x7 inch figure at 72 dpi -- a quarter of the pixels of a
+saved figure, with the type at a different size relative to the canvas. Call
+`ojo_knitr_setup()` once in a setup chunk and the chunks render exactly what
+`ojo_save_plot()` writes:
+
+```{r, eval = FALSE}
+ojothemes::ojo_knitr_setup(size = "standard", dpi = 192)
+```
+
+Typst and Quarto resolve fonts themselves, so they cannot see R's font registry.
+`ojo_font_dir()` gives them the vendored files directly:
+
+```sh
+typst compile --font-path "$(Rscript -e 'cat(ojothemes::ojo_font_dir())')" report.typ
+```

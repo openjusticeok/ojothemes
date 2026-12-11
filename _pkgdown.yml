@@ -6,10 +6,9 @@ reference:
 - title: ggplot2 themes
   desc: >
     `theme_opi()` applies the theme, the OPI palettes and the OPI geom defaults
-    together; `theme_opi_base()` is the same theme at a larger base size.
+    together, in the vendored Source Sans 3.
   contents:
   - theme_opi
-  - theme_opi_base
   - ojo_set_theme
 - title: ggplot2 scales
   contents:
@@ -51,6 +50,27 @@ reference:
   contents:
   - gt_opi
   - gt_base
-- title: Saving plots
+- title: Saving plots and tables
+  desc: >
+    Pipe-first persistence for both halves of the package: the same size presets,
+    2x output by default, and the resolved path back for `tar_target(format =
+    "file")`. `ojo_plot_dims()` and `ojo_knitr_setup()` keep chunks and saved
+    figures on the same dimensions.
   contents:
   - ojo_save_plot
+  - ojo_save_table
+  - ojo_plot_dims
+  - ojo_knitr_setup
+- title: Fonts
+  desc: >
+    The vendored Source Sans 3 faces, and where they live for typesetters that
+    resolve fonts themselves.
+  contents:
+  - ojo_font_dir
+- title: Superseded
+  desc: >
+    Still exported so existing code keeps working. Since ggplot2 4.0 keeps the
+    palettes and geom defaults in the theme, `theme_opi_base()` is
+    `theme_opi(base_size = 16)` and nothing more.
+  contents:
+  - theme_opi_base

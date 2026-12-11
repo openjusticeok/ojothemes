@@ -4,11 +4,11 @@
 \alias{opi_subhead_text}
 \title{Subtitle text for OPI plots}
 \usage{
-opi_subhead_text(base_family = "Source Sans 3", ...)
+opi_subhead_text(base_family = ss3_graphics_family, ...)
 }
 \arguments{
-\item{base_family}{The family the plot is set in. Only "Source Sans 3" has a
-registered semibold family to switch to.}
+\item{base_family}{The family the plot is set in. Only the Source Sans 3
+families have a registered semibold family to switch to.}
 
 \item{...}{Further arguments passed to \code{\link[ggplot2:element_text]{ggplot2::element_text()}}.}
 }
@@ -17,9 +17,9 @@ A \code{\link[ggplot2:element_text]{ggplot2::element_text()}} object.
 }
 \description{
 The subtitle style the OPI theme uses: italic semibold. The semibold faces are
-registered under their own family ("Source Sans 3 SemiBold") because
+registered under their own family ("OPI Source Sans 3 SemiBold") because
 \code{systemfonts::register_font()} has one weight slot per family, so a 600 face
-cannot live inside "Source Sans 3" without displacing the 400/700 pair. For
+cannot live inside the regular family without displacing the 400/700 pair. For
 any other family the weight falls back to the regular face and only the italic
 is applied.
 }

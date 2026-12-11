@@ -8,7 +8,7 @@ gt_base(
   data,
   title = NA,
   subtitle = NA,
-  font_size = 14,
+  font_size = opi_base_size,
   format_cols = TRUE,
   analyst_name = NA,
   source = NA,
@@ -22,7 +22,10 @@ gt_base(
 
 \item{subtitle}{Optional. A subtitle for the table. Default is NA.}
 
-\item{font_size}{The font size for the table. Default is 14.}
+\item{font_size}{The base font size in points, the same figure
+\code{\link[=theme_opi]{theme_opi()}} takes as \code{base_size}. The title, subtitle and note sizes are
+derived from it with the theme's multipliers, so a table and a plot set side
+by side have the same glyph heights. Default is 11.}
 
 \item{format_cols}{Should gt::fmt_auto() be applied to all cols?}
 

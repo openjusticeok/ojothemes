@@ -10,9 +10,15 @@
   font_dir <- system.file("fonts", package = pkgname)
   if (!nzchar(font_dir)) return(invisible())
 
+  # The OPI-prefixed names are registered first and are what the themes ask for:
+  # they cannot be shadowed by an installed family, so both platforms render these
+  # exact bytes. The canonical names are a compatibility courtesy -- registered
+  # only where the OS does not already provide them, which is all systemfonts
+  # permits (it refuses to replace a system family).
   families <- ss3_registered_families()
   for (family in names(families)) {
     register_ss3_family(family, families[[family]], font_dir)
+    register_ss3_family(ss3_compat_family(family), families[[family]], font_dir)
   }
 
   invisible()

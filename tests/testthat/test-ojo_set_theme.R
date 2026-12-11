@@ -58,7 +58,7 @@ test_that("ojo_set_theme() sets the session theme and returns the previous one",
   # blue marks and Source Sans 3 type
   opi <- layer_defaults()
   expect_equal(unique(opi$col$fill), opi_blue)
-  expect_equal(unique(opi$text$family), "Source Sans 3")
+  expect_equal(unique(opi$text$family), ss3_graphics_family)
   expect_equal(unique(opi$text$colour), opi_gray)
   expect_equal(unique(opi$point$colour), opi_blue)
   expect_equal(unique(opi$line$colour), opi_blue)

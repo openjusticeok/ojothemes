@@ -3,7 +3,21 @@
 # theme) a plot asked for. These tests are the real check that .onLoad() put the
 # vendored families in front of the graphics devices.
 
-test_that("Source Sans 3 resolves after the namespace loads", {
+test_that("the OPI-prefixed alias is what the graphics devices resolve", {
+  for (family in c(ss3_graphics_family, ss3_graphics_family_semibold)) {
+    matched <- systemfonts::match_fonts(family)
+
+    expect_true(file.exists(matched$path), label = family)
+    expect_match(basename(matched$path), "SourceSans3", ignore.case = TRUE, label = family)
+    # the file is the package's own, not a copy the OS happens to have
+    expect_true(grepl(ojo_font_dir(), matched$path, fixed = TRUE), label = family)
+  }
+})
+
+test_that("the canonical names still resolve, as a courtesy", {
+  # registered second and best-effort: systemfonts refuses to replace an installed
+  # family, so on a machine that ships Source Sans 3 these point at the OS copy.
+  # The themes never ask for them.
   matched <- systemfonts::match_fonts("Source Sans 3")
 
   expect_true(file.exists(matched$path))
@@ -77,11 +91,18 @@ test_that("the embedded payload decodes back to the shipped woff2 bytes", {
   }
 })
 
-test_that("the face CSS is built once and reused", {
+test_that("the face CSS is built once per family and reused", {
   first <- ss3_font_face_css()
 
   expect_identical(ss3_font_face_css(), first)
-  expect_identical(first, .ojothemes_state$font_face_css)
+  # cached per family, so a table asking for the canonical name does not rebuild
+  # the alias rules
+  expect_identical(ss3_font_face_css("Source Sans 3"),
+                   .ojothemes_state[["font_face_css_Source Sans 3"]])
+  expect_identical(first, .ojothemes_state[["font_face_css_Source Sans 3"]])
+  expect_identical(ss3_font_face_css(ss3_graphics_family),
+                   .ojothemes_state[["font_face_css_OPI Source Sans 3"]])
+  expect_false(identical(ss3_font_face_css(), ss3_font_face_css(ss3_graphics_family)))
 })
 
 # Registration lives in .onLoad(), not .onAttach(), so a session that only ever

@@ -4,24 +4,11 @@ demo_save_plot <- function() {
   ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
 }
 
-# IHDR sits right behind the 8-byte PNG signature: 4 bytes of chunk length,
-# "IHDR", then width and height as big-endian 4-byte integers. Reading them is
-# the only way to assert the real pixel size rather than what we asked for.
+# helper-png.R holds the shared reader: png_dimensions() for a bare IHDR read and
+# png_meta() for dimensions plus the pHYs resolution.
 png_dimensions <- function(path) {
-  bytes <- readBin(path, "raw", n = 24L)
-  expect_identical(bytes[1:8], as.raw(c(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)))
-  expect_identical(rawToChar(bytes[13:16]), "IHDR")
-
-  readBin(bytes[17:24], "integer", n = 2L, size = 4L, endian = "big")
-}
-
-# Every test gets its own directory and removes it, so the suite leaves nothing
-# behind.
-local_plot_dir <- function(env = parent.frame()) {
-  dir <- tempfile("ojothemes-save-")
-  dir.create(dir)
-  withr::defer(unlink(dir, recursive = TRUE, force = TRUE), envir = env)
-  dir
+  meta <- png_meta(path)
+  as.integer(c(meta$width, meta$height))
 }
 
 test_that("explicit dimensions land at the exact pixel size", {
@@ -158,4 +145,193 @@ test_that("an unknown extension is refused", {
     ojo_save_plot(demo_save_plot(), file.path(dir, "plot.xyz")),
     "Can't save to"
   )
+})
+
+test_that("bg = TRUE keeps the white page and bg = FALSE is transparent", {
+  dir <- local_plot_dir()
+  opaque <- file.path(dir, "opaque.png")
+  clear <- file.path(dir, "clear.png")
+  plot <- demo_save_plot() + theme_opi()
+
+  ojo_save_plot(plot, opaque, size = "standard", dpi = 96, bg = TRUE)
+  ojo_save_plot(plot, clear, size = "standard", dpi = 96, bg = FALSE)
+
+  # the theme paints an opaque page, so without ojo_save_plot() overriding
+  # plot.background the file would be RGB and identical to the white one
+  expect_identical(png_meta(opaque)$colour_type, 2L)
+  expect_identical(png_meta(clear)$colour_type, 6L)
+  expect_false(identical(png_pixels(opaque), png_pixels(clear)))
+
+  skip_if_not_installed("png")
+  alpha <- png::readPNG(clear)[, , 4]
+  # the page is transparent; the marks and type are not
+  expect_gt(sum(alpha == 0), 0.5 * length(alpha))
+  expect_equal(min(alpha), 0)
+})
+
+test_that("the default background is the opaque page", {
+  dir <- local_plot_dir()
+  ojo_save_plot(demo_save_plot() + theme_opi(), file.path(dir, "default.png"),
+                size = "standard", dpi = 96)
+
+  expect_identical(png_meta(file.path(dir, "default.png"))$colour_type, 2L)
+})
+
+test_that("NA and 'transparent' are synonyms for bg = FALSE", {
+  dir <- local_plot_dir()
+  plot <- demo_save_plot() + theme_opi()
+
+  ojo_save_plot(plot, file.path(dir, "false.png"), size = "standard", dpi = 96, bg = FALSE)
+  ojo_save_plot(plot, file.path(dir, "na.png"), size = "standard", dpi = 96, bg = NA)
+  ojo_save_plot(plot, file.path(dir, "transparent.png"), size = "standard", dpi = 96,
+                bg = "transparent")
+
+  expect_identical(png_pixels(file.path(dir, "na.png")),
+                   png_pixels(file.path(dir, "false.png")))
+  expect_identical(png_pixels(file.path(dir, "transparent.png")),
+                   png_pixels(file.path(dir, "false.png")))
+})
+
+test_that("a colour is passed through to the canvas", {
+  dir <- local_plot_dir()
+  path <- file.path(dir, "tinted.png")
+  ojo_save_plot(demo_save_plot() + theme_opi() +
+                  ggplot2::theme(plot.background = ggplot2::element_rect(fill = "#FFEEDD")),
+                path, size = "standard", dpi = 96, bg = "#FFEEDD")
+
+  expect_identical(png_meta(path)$colour_type, 2L)
+})
+
+
+test_that("PDF output renders UTF-8 text instead of failing on it", {
+  skip_if_not(isTRUE(capabilities("cairo")), "cairo is needed for PDF")
+  dir <- local_plot_dir()
+  out <- file.path(dir, "chart.pdf")
+  plot <- demo_save_plot() +
+    ggplot2::labs(title = "Evictions — café, ø, ü") +
+    theme_opi()
+
+  # cairo_pdf() has no Source Sans 3 to draw with (fontconfig cannot see the
+  # vendored files), and says so; what it must not do is fail, which pdf() did
+  expect_warning(ojo_save_plot(plot, out), "fontconfig")
+
+  expect_true(file.exists(out))
+  expect_gt(file.size(out), 1000)
+})
+
+test_that("SVG embeds the faces it names, and can be told not to", {
+  dir <- local_plot_dir()
+  plot <- demo_save_plot() + theme_opi()
+
+  embedded <- file.path(dir, "embedded.svg")
+  plain <- file.path(dir, "plain.svg")
+  ojo_save_plot(plot, embedded, size = "standard", embed_fonts = TRUE)
+  ojo_save_plot(plot, plain, size = "standard", embed_fonts = FALSE)
+
+  svg <- paste(readLines(embedded, warn = FALSE), collapse = "\n")
+  bare <- paste(readLines(plain, warn = FALSE), collapse = "\n")
+
+  # one rule per face gt_opi() would embed: regular, semibold, semibold italic and
+  # bold, under the family name svglite writes into the text elements (the font
+  # file's own name, not the OPI-prefixed alias the device resolved)
+  expect_identical(lengths(regmatches(svg, gregexpr("@font-face", svg))), 4L)
+  expect_true(grepl("data:font/woff2;base64", svg, fixed = TRUE))
+  expect_equal(
+    unique(unlist(regmatches(svg, gregexpr('font-family: "[^"]+"', svg)))),
+    'font-family: "Source Sans 3"'
+  )
+
+  # without embedding the family is still named, but nothing carries its bytes
+  expect_identical(lengths(regmatches(bare, gregexpr("@font-face", bare))), 0L)
+  expect_true(grepl("Source Sans 3", bare, fixed = TRUE))
+  expect_gt(file.size(embedded), 10 * file.size(plain))
+})
+
+test_that("weight and style carry the semibold subtitle, not a second family", {
+  dir <- local_plot_dir()
+  path <- file.path(dir, "subtitle.svg")
+  ojo_save_plot(demo_save_plot() + ggplot2::labs(subtitle = "Sub") + theme_opi(),
+                path, size = "standard")
+
+  svg <- paste(readLines(path, warn = FALSE), collapse = "\n")
+  subtitle <- regmatches(svg, gregexpr("<text[^>]*font-weight: 600[^>]*>", svg))[[1]]
+
+  expect_gte(length(subtitle), 1L)
+  expect_true(all(grepl("Source Sans 3", subtitle, fixed = TRUE)))
+  expect_true(all(grepl("font-style: italic", subtitle, fixed = TRUE)))
+})
+
+test_that("an unregistered family in the plot gets no @font-face rule", {
+  dir <- local_plot_dir()
+  path <- file.path(dir, "inter.svg")
+  ojo_save_plot(demo_save_plot() + ggplot2::theme(text = ggplot2::element_text(family = "Inter")),
+                path, size = "standard")
+
+  svg <- paste(readLines(path, warn = FALSE), collapse = "\n")
+  expect_identical(lengths(regmatches(svg, gregexpr("@font-face", svg))), 0L)
+})
+
+test_that("a plot with no theme embeds only when the session theme is OPI", {
+  dir <- local_plot_dir()
+  old <- ggplot2::get_theme()
+  withr::defer(ggplot2::set_theme(old))
+
+  # theme_grey() asks for no family at all, so there are no faces to embed
+  ggplot2::set_theme(ggplot2::theme_grey())
+  grey <- file.path(dir, "grey.svg")
+  ojo_save_plot(demo_save_plot(), grey, size = "standard")
+  expect_identical(
+    lengths(regmatches(paste(readLines(grey, warn = FALSE), collapse = "\n"),
+                       gregexpr("@font-face", paste(readLines(grey, warn = FALSE), collapse = "\n")))),
+    0L
+  )
+
+  # with the theme set, the same plot gets the faces the theme asks for
+  ggplot2::set_theme(theme_opi())
+  opi <- file.path(dir, "opi.svg")
+  ojo_save_plot(demo_save_plot(), opi, size = "standard")
+  svg <- paste(readLines(opi, warn = FALSE), collapse = "\n")
+  expect_identical(lengths(regmatches(svg, gregexpr("@font-face", svg))), 4L)
+})
+
+test_that("transparency clears the panel too, not just the page", {
+  dir <- local_plot_dir()
+  skip_if_not_installed("png")
+
+  # theme_bw() paints an opaque panel; clearing only plot.background would leave
+  # an opaque data rectangle inside a transparent margin
+  bw <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::theme_bw()
+  clear <- file.path(dir, "bw-clear.png")
+  ojo_save_plot(bw, clear, size = "standard", dpi = 96, bg = FALSE)
+
+  alpha <- png::readPNG(clear)[, , 4]
+  expect_gt(sum(alpha == 0), 0.5 * length(alpha))
+
+  # the centre of the panel is background, so it has to be transparent as well
+  centre <- alpha[round(nrow(alpha) / 2), round(ncol(alpha) / 2)]
+  expect_equal(centre, 0)
+})
+
+test_that("a transparent request on JPEG warns instead of lying", {
+  dir <- local_plot_dir()
+
+  # JPEG has no alpha channel and ragg ignores `background` for it entirely
+  expect_warning(
+    ojo_save_plot(demo_save_plot() + theme_opi(), file.path(dir, "clear.jpg"),
+                  size = "standard", dpi = 96, bg = FALSE),
+    "JPEG has no alpha channel"
+  )
+  expect_warning(
+    ojo_save_plot(demo_save_plot() + theme_opi(), file.path(dir, "tint.jpg"),
+                  size = "standard", dpi = 96, bg = "#FFEEDD"),
+    "ignores"
+  )
+
+  # the file is still written, and the default white background stays quiet
+  expect_silent(
+    ojo_save_plot(demo_save_plot() + theme_opi(), file.path(dir, "plain.jpg"),
+                  size = "standard", dpi = 96)
+  )
+  expect_true(file.exists(file.path(dir, "plain.jpg")))
 })

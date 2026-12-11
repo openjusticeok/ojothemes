@@ -33,7 +33,7 @@ ojo_set_theme <- function(theme = "opi",
   # helper needs to undo -- there is no geom or scale state to unwind.
   ggplot2::set_theme(
     theme_opi(base_size = base_size,
-              base_family = "Source Sans 3",
+              base_family = ss3_graphics_family,
               base_line_size = base_line_size,
               base_rect_size = base_rect_size)
   )

@@ -2,27 +2,32 @@
 % Please edit documentation in R/theme_opi.R
 \name{theme_opi_base}
 \alias{theme_opi_base}
-\title{A \link[ggplot2:ggplot2]{ggplot2} theme formatted in the Oklahoma Policy Institute style}
+\title{The OPI theme at a larger base size (superseded)}
 \usage{
 theme_opi_base(
   base_size = 16,
-  base_family = "Source Sans 3",
+  base_family = ss3_graphics_family,
   base_line_size = 0.5,
   base_rect_size = 0.5
 )
 }
 \arguments{
-\item{base_size}{The base font size to use; 16 is the default.}
+\item{base_size}{The base font size to use; 16 is the default, as it always
+was for this entry point.}
 
-\item{base_family}{The font family to use; Source Sans 3 is the default.}
+\item{base_family}{The font family to use; the vendored Source Sans 3, under
+the private alias ojothemes registers so an installed copy of the family
+cannot shadow it. See \code{\link[=ojo_font_dir]{ojo_font_dir()}}.}
 
 \item{base_line_size}{The base line size to use; 0.5 is the default.}
 
 \item{base_rect_size}{The base rect size to use; 0.5 is the default.}
 }
 \description{
-\code{theme_opi_base} provides a \link[ggplot2:ggplot2]{ggplot2} theme formatted according to the
-Oklahoma Policy Institute style guide for web, with sensible defaults. It also
-carries the OPI palettes and geom defaults, which in ggplot2 4.0 live in the
-theme rather than in global state.
+\lifecycle{superseded}
+
+\code{theme_opi_base()} used to be the theme without the OPI scales. Since ggplot2
+4.0 the palettes and geom defaults are part of the theme, so the two functions
+are now the same constructor with a different default \code{base_size}. It stays for
+code that calls it; write \link{theme_opi} with \code{base_size} instead.
 }

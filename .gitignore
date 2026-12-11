@@ -47,3 +47,6 @@ result
 .env
 ssl
 ssl/
+
+# Manual-acceptance gallery output (dev/gallery.R writes here)
+dev/gallery/
