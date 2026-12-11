@@ -27,12 +27,12 @@ Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Imports:
+    base64enc,
     colorspace,
     dplyr,
     ggplot2 (>= 3.0.0),
     gt,
     lifecycle,
-    ragg,
     rlang,
     snakecase,
     systemfonts,
@@ -42,6 +42,7 @@ Suggests:
     knitr,
     lubridate,
     ojodb,
+    ragg,
     rmarkdown,
     testthat (>= 3.0.0),
     tibble,

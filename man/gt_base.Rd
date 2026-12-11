@@ -11,7 +11,8 @@ gt_base(
   font_size = 14,
   format_cols = TRUE,
   analyst_name = NA,
-  source = NA
+  source = NA,
+  id = NULL
 )
 }
 \arguments{
@@ -28,6 +29,10 @@ gt_base(
 \item{analyst_name}{The name of the analyst to credit in the footnote}
 
 \item{source}{The source / domain of the data}
+
+\item{id}{Optional. Passed to \code{\link[gt:gt]{gt::gt()}} as \code{id}. Defaults to \code{NULL}, in which
+case gt assigns a random id; \code{gt_opi()} supplies a session-unique
+\code{ojothemes-table-N} so the CSS it injects has a known anchor.}
 }
 \value{
 A gt table based on the input data frame with specified modifications.

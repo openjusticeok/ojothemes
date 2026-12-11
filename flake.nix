@@ -20,14 +20,13 @@
         let
           # Runtime deps (DESCRIPTION: Imports).
           rImports = with pkgs.rPackages; [
+            base64enc
             colorspace
             dplyr
             ggplot2
             gt
-            ragg
             rlang
             snakecase
-            svglite
             systemfonts
             tidyselect
           ];
@@ -37,7 +36,9 @@
             ggrepel
             knitr
             lubridate
+            ragg
             rmarkdown
+            svglite
             testthat
             tibble
             vdiffr

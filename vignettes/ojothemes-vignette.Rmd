@@ -96,7 +96,13 @@ This package also has built in themes for tables made with `gt`. You can use the
   * `source` and `analyst_name` (which work just like the `ojo_labs()` function for ggplots)
   * `title` and `subtitle` (self explanatory)
   * `format_cols` (a logical that will apply the auto-styling from `gt` to every column if `TRUE`)
-  * `font` and `font_size` for making really big / small tables.
+  * `chosen_font` and `font_size` for making really big / small tables.
+  * `embed_fonts` (a logical, on by default for interactive use and `gtsave()`,
+    off by default inside `knitr` / Quarto so the document owns typography) which
+    inlines the Source Sans 3 faces into the table so the HTML carries its own
+    font and fetches nothing.
+  * `id` for pinning the table's HTML id, which is what the table's CSS is scoped
+    to, and `...` for anything else in `gt::tab_options()`.
 
 Here's what a normal, unstyled table looks like...
 

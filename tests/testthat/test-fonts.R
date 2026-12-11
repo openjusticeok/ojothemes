@@ -26,6 +26,18 @@ test_that("the faces .onLoad registers are shipped with the package", {
   expect_true(all(file.exists(file.path(font_dir, faces))))
 })
 
+test_that("the embeddable faces ship as real woff2", {
+  font_dir <- system.file("fonts", package = "ojothemes")
+  faces <- c("SourceSans3-latin-400.woff2", "SourceSans3-latin-600.woff2",
+             "SourceSans3-latin-700.woff2")
+  paths <- file.path(font_dir, faces)
+
+  expect_true(all(file.exists(paths)))
+  for (path in paths) {
+    expect_identical(readBin(path, "raw", 4L), charToRaw("wOF2"))
+  }
+})
+
 # Registration lives in .onLoad(), not .onAttach(), so a session that only ever
 # touches ojothemes:: must still get the font. That distinction is invisible from
 # inside an already-loaded test session, hence the subprocess.
@@ -56,4 +68,24 @@ test_that("a namespaced-only session resolves the font without library()", {
   skip_if(grepl("PKG-MISSING", out), "the child session could not load ojothemes")
 
   expect_match(out, "SourceSans3", ignore.case = TRUE)
+})
+
+test_that("the embedded payload decodes back to the shipped woff2 bytes", {
+  css <- ss3_font_face_css()
+  payloads <- regmatches(css, gregexpr("base64,[A-Za-z0-9+/=]+", css))[[1]]
+
+  expect_length(payloads, 3)
+
+  paths <- file.path(system.file("fonts", package = "ojothemes"), ss3_woff2_files())
+  for (i in seq_along(payloads)) {
+    decoded <- base64enc::base64decode(sub("^base64,", "", payloads[[i]]))
+    expect_identical(decoded, readBin(paths[[i]], "raw", n = file.size(paths[[i]])))
+  }
+})
+
+test_that("the face CSS is built once and reused", {
+  first <- ss3_font_face_css()
+
+  expect_identical(ss3_font_face_css(), first)
+  expect_identical(first, .ojothemes_state$font_face_css)
 })

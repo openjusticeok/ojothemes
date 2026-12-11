@@ -7,6 +7,9 @@
 #' @param format_cols Should gt::fmt_auto() be applied to all cols?
 #' @param analyst_name The name of the analyst to credit in the footnote
 #' @param source The source / domain of the data
+#' @param id Optional. Passed to [gt::gt()] as `id`. Defaults to `NULL`, in which
+#'   case gt assigns a random id; `gt_opi()` supplies a session-unique
+#'   `ojothemes-table-N` so the CSS it injects has a known anchor.
 #'
 #' @return A gt table based on the input data frame with specified modifications.
 #' @examples
@@ -19,10 +22,11 @@ gt_base <- function(data,
                     title = NA, subtitle = NA,
                     font_size = 14,
                     format_cols = TRUE,
-                    analyst_name = NA, source = NA
+                    analyst_name = NA, source = NA,
+                    id = NULL
 ){
   x <- data |>
-    gt::gt() |>
+    gt::gt(id = id) |>
     gt::cols_label_with(
       columns = dplyr::everything(),
       fn = snakecase::to_title_case
@@ -103,10 +107,22 @@ gt_base <- function(data,
 #' @param title Optional. A title for the table. Default is NA.
 #' @param subtitle Optional. A subtitle for the table. Default is NA.
 #' @param font_size The font size for the table. Default is 14.
-#' @param chosen_font The font family to use, as a Google Fonts family name. Default is Source Sans 3.
+#' @param chosen_font The font family to use. Default is Source Sans 3, the only
+#'   family ojothemes ships bytes for. Any other value is named in the table's
+#'   CSS but never embedded, so it has to be available to whatever renders the
+#'   table.
 #' @param format_cols Should gt::fmt_auto() be applied to all cols?
 #' @param analyst_name The name of the analyst to credit in the footnote
 #' @param source The source / domain of the data
+#' @param embed_fonts Should the Source Sans 3 faces be inlined into the table as
+#'   base64 `@font-face` rules? Defaults to TRUE outside knitr and FALSE inside
+#'   it: a Quarto or R Markdown document owns typography and would otherwise
+#'   carry a ~150 kB copy per table. Self-contained HTML (`gtsave()`, an emailed
+#'   file) wants the default. Ignored for Typst output, which has no CSS.
+#' @param id Optional. The HTML id the table's scoped CSS hangs off. Defaults to
+#'   a session-unique `ojothemes-table-N`; set it for a stable anchor.
+#' @param ... Additional arguments passed to [gt::tab_options()]. They are
+#'   applied last, so they override anything the theme sets.
 #'
 #' @return A gt table based on the input data frame with specified modifications.
 #' @examples
@@ -119,18 +135,29 @@ gt_opi <- function(data,
                     font_size = 14,
                     chosen_font = "Source Sans 3",
                     format_cols = TRUE,
-                    analyst_name = NA, source = NA){
+                    analyst_name = NA, source = NA,
+                    embed_fonts = !isTRUE(getOption("knitr.in.progress")),
+                    id = NULL,
+                    ...){
 
-  x <- data |>
-    ojothemes::gt_base(title = title,
-                       subtitle = subtitle,
-                       font_size = font_size,
-                       format_cols = format_cols,
-                       analyst_name = analyst_name,
-                       source = source) |>
-    gt::opt_table_font(
-      font = gt::google_font(chosen_font)
-    ) |>
+  typst <- is_typst_output()
+  table_id <- if (is.null(id)) ojothemes_table_id() else id
+  embed <- isTRUE(embed_fonts) && chosen_font %in% embeddable_families()
+
+  x <- gt_base(data = data,
+               title = title,
+               subtitle = subtitle,
+               font_size = font_size,
+               format_cols = format_cols,
+               analyst_name = analyst_name,
+               source = source,
+               id = table_id) |>
+    # Typst resolves the family itself, so it gets the bare name and gt's default
+    # fallback chain is dropped (add = FALSE); a CSS stack there is noise typst
+    # cannot read. Everywhere else the stack keeps an unregistered family off a
+    # browser default serif.
+    gt::opt_table_font(font = if (typst) chosen_font else c(chosen_font, "sans-serif"),
+                       add = !typst) |>
     # Format title
     gt::tab_style(
       style = list(
@@ -148,17 +175,12 @@ gt_opi <- function(data,
         ),
       locations = gt::cells_title(groups = "subtitle")
     )
-    # # Format spanner headers
-    # gt::tab_style(
-      # style = list(
-        # gt::cell_text(
-        #   font = chosen_font,
-        #   weight = "bold",
-        #   size = "larger"
-        # )
-      # ),
-    #   locations = gt::cells_column_spanners()
-    # )
 
-  return(x)
+  # Spent only where it does something: typst drops opt_css() output wholesale.
+  if (!typst) {
+    x <- gt::opt_css(x, ss3_table_css(table_id, embed = embed))
+  }
+
+  # Last, so a caller can override the theme's own tab_options() calls.
+  gt::tab_options(x, ...)
 }

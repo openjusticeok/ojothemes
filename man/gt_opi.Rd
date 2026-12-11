@@ -12,7 +12,10 @@ gt_opi(
   chosen_font = "Source Sans 3",
   format_cols = TRUE,
   analyst_name = NA,
-  source = NA
+  source = NA,
+  embed_fonts = !isTRUE(getOption("knitr.in.progress")),
+  id = NULL,
+  ...
 )
 }
 \arguments{
@@ -24,13 +27,28 @@ gt_opi(
 
 \item{font_size}{The font size for the table. Default is 14.}
 
-\item{chosen_font}{The font family to use, as a Google Fonts family name. Default is Source Sans 3.}
+\item{chosen_font}{The font family to use. Default is Source Sans 3, the only
+family ojothemes ships bytes for. Any other value is named in the table's
+CSS but never embedded, so it has to be available to whatever renders the
+table.}
 
 \item{format_cols}{Should gt::fmt_auto() be applied to all cols?}
 
 \item{analyst_name}{The name of the analyst to credit in the footnote}
 
 \item{source}{The source / domain of the data}
+
+\item{embed_fonts}{Should the Source Sans 3 faces be inlined into the table as
+base64 \verb{@font-face} rules? Defaults to TRUE outside knitr and FALSE inside
+it: a Quarto or R Markdown document owns typography and would otherwise
+carry a ~150 kB copy per table. Self-contained HTML (\code{gtsave()}, an emailed
+file) wants the default. Ignored for Typst output, which has no CSS.}
+
+\item{id}{Optional. The HTML id the table's scoped CSS hangs off. Defaults to
+a session-unique \code{ojothemes-table-N}; set it for a stable anchor.}
+
+\item{...}{Additional arguments passed to \code{\link[gt:tab_options]{gt::tab_options()}}. They are
+applied last, so they override anything the theme sets.}
 }
 \value{
 A gt table based on the input data frame with specified modifications.
