@@ -4,6 +4,18 @@ demo_save_plot <- function() {
   ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
 }
 
+# Which font mechanism the PDF device will name. macOS draws PDFs through quartz,
+# which resolves fonts in CoreText; every other build goes through cairo and
+# fontconfig. One helper so a new PDF test cannot assert the other platform's
+# wording (which is exactly how the first macOS run failed).
+pdf_warning_pattern <- function() {
+  if (isTRUE(capabilities("aqua"))) "CoreText" else "fontconfig"
+}
+
+has_pdf_device <- function() {
+  isTRUE(capabilities("aqua")) || isTRUE(capabilities("cairo"))
+}
+
 # helper-png.R holds the shared reader: png_dimensions() for a bare IHDR read and
 # png_meta() for dimensions plus the pHYs resolution.
 png_dimensions <- function(path) {
@@ -98,14 +110,12 @@ test_that("a swapped argument fails with a pointer in the right direction", {
   )
 })
 
-test_that("PDF falls back with a warning about fontconfig", {
+test_that("PDF falls back with a warning that names the mechanism", {
+  skip_if_not(has_pdf_device(), "no PDF device on this build")
   dir <- local_plot_dir()
   out <- file.path(dir, "plot.pdf")
 
-  expect_warning(
-    ojo_save_plot(demo_save_plot(), out),
-    "fontconfig"
-  )
+  expect_warning(ojo_save_plot(demo_save_plot(), out), pdf_warning_pattern())
   expect_true(file.exists(out))
 })
 
@@ -207,8 +217,7 @@ test_that("PDF output renders UTF-8 text instead of failing on it", {
   # macOS gets quartz(type = "pdf"); everything else needs cairo. A CRAN macOS R
   # can report cairo support and still have no usable cairo_pdf(), which is the
   # case this test exists for: the file must land on disk either way.
-  skip_if_not(isTRUE(capabilities("aqua")) || isTRUE(capabilities("cairo")),
-              "no PDF device on this build")
+  skip_if_not(has_pdf_device(), "no PDF device on this build")
   dir <- local_plot_dir()
   out <- file.path(dir, "chart.pdf")
   plot <- demo_save_plot() +
@@ -218,10 +227,7 @@ test_that("PDF output renders UTF-8 text instead of failing on it", {
   # Neither device can see the vendored faces -- quartz goes through CoreText,
   # cairo through fontconfig -- and both say so. What they must not do is fail,
   # which is what pdf() did once cairo_pdf() had left ggsave() without a device.
-  expect_warning(
-    ojo_save_plot(plot, out),
-    if (isTRUE(capabilities("aqua"))) "CoreText" else "fontconfig"
-  )
+  expect_warning(ojo_save_plot(plot, out), pdf_warning_pattern())
 
   expect_true(file.exists(out))
   expect_gt(file.size(out), 1000)
