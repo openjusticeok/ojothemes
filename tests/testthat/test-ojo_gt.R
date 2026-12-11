@@ -183,11 +183,12 @@ test_that("font_size is one knob over the whole table", {
                            "font-size: 22pt", "font-size: 18.7pt"))
 })
 
-test_that("theme_opi() and gt_opi() default to the same base size", {
+test_that("every entry point defaults to the same base size", {
   # the defaults are the symbol `opi_base_size`, so evaluate it where it lives
   default_of <- function(f, arg) eval(formals(f)[[arg]], environment(f))
 
   expect_identical(default_of(theme_opi, "base_size"), 11)
   expect_identical(default_of(gt_base, "font_size"), 11)
   expect_identical(default_of(gt_opi, "font_size"), 11)
+  expect_identical(default_of(ojo_set_theme, "base_size"), 11)
 })

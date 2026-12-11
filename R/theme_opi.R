@@ -204,27 +204,3 @@ theme_opi <- function(base_size = opi_base_size,
     complete = TRUE
   )
 }
-
-#' The OPI theme at a larger base size (superseded)
-#'
-#' @description
-#' \lifecycle{superseded}
-#'
-#' `theme_opi_base()` used to be the theme without the OPI scales. Since ggplot2
-#' 4.0 the palettes and geom defaults are part of the theme, so the two functions
-#' are now the same constructor with a different default `base_size`. It stays for
-#' code that calls it; write [theme_opi] with `base_size` instead.
-#'
-#' @inheritParams theme_opi
-#' @param base_size The base font size to use; 16 is the default, as it always
-#'   was for this entry point.
-#' @export
-theme_opi_base <- function(base_size = 16,
-                            base_family = ss3_graphics_family,
-                            base_line_size = 0.5,
-                            base_rect_size = 0.5) {
-  theme_opi(base_size = base_size,
-            base_family = base_family,
-            base_line_size = base_line_size,
-            base_rect_size = base_rect_size)
-}

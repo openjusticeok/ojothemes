@@ -25,7 +25,6 @@ Description: This package contains themes for ggplot2 plots and gt tables that f
 License: GPL (>= 3) + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RdMacros: lifecycle
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -34,7 +33,6 @@ Imports:
     dplyr,
     ggplot2 (>= 4.0.0),
     gt,
-    lifecycle,
     ragg,
     rlang,
     snakecase,

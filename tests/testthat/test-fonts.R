@@ -25,21 +25,24 @@ test_that("the canonical names still resolve, as a courtesy", {
 })
 
 test_that("the bold face resolves separately from the regular one", {
-  bold <- systemfonts::match_fonts("Source Sans 3", weight = "bold")
+  # against the alias, not the canonical name: on a machine with Source Sans 3
+  # installed, systemfonts refuses to register over it, so "Source Sans 3"
+  # resolves to the OS copy (a variable TTF, not our static faces)
+  bold <- systemfonts::match_fonts(ss3_graphics_family, weight = "bold")
 
   expect_true(file.exists(bold$path))
   expect_match(basename(bold$path), "SourceSans3-Bold", ignore.case = TRUE)
 })
 
 test_that("the semibold family resolves its italic face", {
-  italic <- systemfonts::match_fonts("Source Sans 3 SemiBold", italic = TRUE)
+  italic <- systemfonts::match_fonts(ss3_graphics_family_semibold, italic = TRUE)
 
   expect_true(file.exists(italic$path))
   expect_match(basename(italic$path), "SourceSans3-SemiboldItalic", ignore.case = TRUE)
 })
 
 test_that("the semibold family's plain face is the semibold one", {
-  plain <- systemfonts::match_fonts("Source Sans 3 SemiBold")
+  plain <- systemfonts::match_fonts(ss3_graphics_family_semibold)
 
   expect_true(file.exists(plain$path))
   expect_match(basename(plain$path), "SourceSans3-Semibold\\.ttf$", ignore.case = TRUE)
@@ -131,10 +134,14 @@ run_fresh_session <- function(lines) {
   paste(out, collapse = " ")
 }
 
-test_that("a namespaced-only session resolves the font without library()", {
+test_that("a namespaced-only session resolves the alias without library()", {
   skip_on_cran()
+  # The alias, not the canonical name: an OS that ships Source Sans 3 shadows that
+  # name, and what this test is about is .onLoad() having registered the vendored
+  # faces in a session that only ever touches ojothemes::. The names come from the
+  # installed package so they cannot drift from the constants.
   out <- run_fresh_session(
-    'cat(basename(systemfonts::match_fonts("Source Sans 3")$path))'
+    'cat(basename(systemfonts::match_fonts(ojothemes:::ss3_graphics_family)$path))'
   )
   skip_if(is.na(out), "ojothemes is not installed in a library path (pkgload dev session)")
   skip_if(grepl("PKG-MISSING", out), "the child session could not load ojothemes")
@@ -145,7 +152,7 @@ test_that("a namespaced-only session resolves the font without library()", {
 test_that("a namespaced-only session resolves the semibold italic face", {
   skip_on_cran()
   out <- run_fresh_session(
-    'cat(basename(systemfonts::match_fonts("Source Sans 3 SemiBold", italic = TRUE)$path))'
+    'cat(basename(systemfonts::match_fonts(ojothemes:::ss3_graphics_family_semibold, italic = TRUE)$path))'
   )
   skip_if(is.na(out), "ojothemes is not installed in a library path (pkgload dev session)")
   skip_if(grepl("PKG-MISSING", out), "the child session could not load ojothemes")

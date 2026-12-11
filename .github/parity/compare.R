@@ -26,7 +26,7 @@ args <- commandArgs(trailingOnly = TRUE)
 if (length(args) < 2L) stop("usage: compare.R <linux_dir> <macos_dir> [tolerance]")
 
 dirs <- stats::setNames(args[1:2], c("linux", "macos"))
-tolerance <- if (length(args) >= 3L) as.numeric(args[[3]]) else 0.05 # 8/255
+tolerance <- if (length(args) >= 3L) as.numeric(args[[3]]) else 0.05 # ~13/255
 
 if (!requireNamespace("png", quietly = TRUE)) stop("the png package is needed")
 
@@ -46,10 +46,11 @@ failures <- character()
 
 fail <- function(...) failures <<- c(failures, sprintf(...))
 
-# Decoded pixels, RGB channels only, so an RGB/RGBA pair still compares.
+# Decoded pixels. The colour-type check above already requires both files to have
+# the same number of channels, so alpha counts too: a transparent figure that
+# turned opaque on one platform is exactly the kind of drift this gate is for.
 pixels_of <- function(path) {
-  image <- png::readPNG(path)
-  if (length(dim(image)) == 3L) image[, , 1:3, drop = FALSE] else image
+  png::readPNG(path)
 }
 
 meta_of <- function(path) {

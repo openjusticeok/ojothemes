@@ -6,7 +6,7 @@
 \usage{
 ojo_set_theme(
   theme = "opi",
-  base_size = 18,
+  base_size = opi_base_size,
   base_line_size = 0.5,
   base_rect_size = 0.5,
   scale = "continuous"
@@ -15,8 +15,10 @@ ojo_set_theme(
 \arguments{
 \item{theme}{The theme you wish to use. Currently only "opi" is available.}
 
-\item{base_size}{The base font size for the theme. All fonts are relative to
-this value.}
+\item{base_size}{The base font size in points. All fonts are relative to this
+value, and the default is \code{\link[=theme_opi]{theme_opi()}}'s -- one figure scale shared by every
+entry point, so a session theme, an explicit \code{+ theme_opi()} and a \code{gt_opi()}
+table agree.}
 
 \item{base_line_size}{The base line size for the theme. All line sizes are
 relative to this value.}

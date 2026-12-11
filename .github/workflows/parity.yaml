@@ -122,14 +122,24 @@ jobs:
           )
           print(res)
           if (length(res$errors) > 0L) stop("R CMD check reported errors")
+          # rcmdcheck() hands back $warnings as a character vector of multi-line
+          # "checking ... WARNING\n<detail>" blocks, not condition objects, so
+          # match each block against the expected substrings.
           expected <- c(
             "Files in the 'vignettes' directory but no files in 'inst/doc'",
             "Directory 'inst/doc' does not exist"
           )
-          seen <- vapply(res$warnings, function(w) w$message, character(1))
-          unexpected <- setdiff(seen, expected)
-          if (length(unexpected) > 0L) stop("unexpected warnings: ", paste(unexpected, collapse = "; "))
-          if (has_db && length(res$warnings) > 0L) stop("warnings with the full check: ", paste(seen, collapse = "; "))
+          seen <- res$warnings
+          known <- function(block) {
+            any(vapply(expected, function(pattern) grepl(pattern, block, fixed = TRUE), logical(1)))
+          }
+          unexpected <- Filter(function(block) !known(block), seen)
+          if (length(unexpected) > 0L) {
+            stop("unexpected warnings:\n", paste(unexpected, collapse = "\n\n"))
+          }
+          if (has_db && length(seen) > 0L) {
+            stop("warnings with the full check:\n", paste(seen, collapse = "\n\n"))
+          }
 
       - name: Render the gallery
         run: Rscript dev/gallery.R "artifacts/${{ runner.os }}"
@@ -154,7 +164,9 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::png
+          # `packages` replaces the DESCRIPTION-derived set: the compare job only
+          # needs png, not ggplot2, gt and the rest of the package's stack.
+          packages: any::png
 
       - uses: actions/download-artifact@v4
         with:

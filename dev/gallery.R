@@ -197,9 +197,9 @@ for (demo in list(
 }
 
 path <- file.path(out_dir, "theme-base-compare.png")
-ojo_save_plot(bar_demo + theme_opi_base(), path, size = "standard")
-record("Theme and geoms", "theme_opi_base(): same theme, base_size 16 (superseded)", path,
-       'bar_demo + theme_opi_base()')
+ojo_save_plot(bar_demo + theme_opi(base_size = 16), path, size = "standard")
+record("Theme and geoms", "theme_opi(base_size = 16): one knob, same theme", path,
+       'bar_demo + theme_opi(base_size = 16)')
 
 swatches <- data.frame(i = seq_along(palette_opi_extended),
                        hex = palette_opi_extended,

@@ -67,10 +67,3 @@ reference:
     resolve fonts themselves.
   contents:
   - ojo_font_dir
-- title: Superseded
-  desc: >
-    Still exported so existing code keeps working. Since ggplot2 4.0 keeps the
-    palettes and geom defaults in the theme, `theme_opi_base()` is
-    `theme_opi(base_size = 16)` and nothing more.
-  contents:
-  - theme_opi_base
