@@ -17,7 +17,10 @@
 #'   `jpeg`/`jpg`, `tiff`/`tif`, `svg` or `pdf`. SVG goes through `svglite`.
 #'   PDF goes through [grDevices::cairo_pdf()] where cairo is usable and through
 #'   `grDevices::quartz(type = "pdf")` on macOS, which is the only PDF device that
-#'   works there without XQuartz.
+#'   works there without XQuartz. For PDF the plot's font families are switched to
+#'   the canonical `Source Sans 3` names first: neither device can resolve the
+#'   `OPI`-prefixed alias, which exists only in R's font registry, so an installed
+#'   family would never be found under it.
 #' @param size Figure size preset: `"standard"` (700x400), `"wide"` (1000x400)
 #'   or `"tall"` (700x500) pixels at 96 dpi. At the default `dpi = 192` they
 #'   double to 1400x800, 2000x800 and 1400x1000, the 2x Retina output.
@@ -102,6 +105,12 @@ ojo_save_plot <- function(plot, filename,
   # for a transparent background is not enough on its own: the page has to go
   # transparent too, or the PNG comes out RGBA and fully opaque.
   if (identical(bg, "transparent")) plot <- set_plot_background_na(plot)
+
+  # PDF devices cannot resolve the registry-only family names (see
+  # pdf_canonical_fonts()), so hand them the names an installed copy answers to.
+  if (identical(tolower(tools::file_ext(filename)), "pdf")) {
+    plot <- pdf_canonical_fonts(plot)
+  }
 
   device <- image_device(filename, dpi = dpi, bg = bg, scaling = scaling,
                          plot = plot, embed_fonts = embed_fonts)
@@ -277,6 +286,46 @@ set_plot_background_na <- function(plot) {
     plot.background = ggplot2::element_rect(fill = NA, colour = NA),
     panel.background = ggplot2::element_rect(fill = NA, colour = NA)
   )
+}
+
+# "OPI Source Sans 3" is a name that exists only in R's font registry. fontconfig
+# (cairo) and CoreText (quartz) resolve against installed fonts, so a PDF lookup
+# for the alias can never match -- not even when the user has installed Source Sans
+# 3 from ojo_font_dir(). For PDF only, ask for the canonical family instead, which
+# an installed copy does answer to. Raster and SVG output keep the alias: there the
+# registry is what matters, and the canonical name would be shadowed by an
+# installed copy.
+canonical_family <- function(family) {
+  if (!is.character(family)) return(family)
+  sub("^OPI ", "", family)
+}
+
+pdf_canonical_fonts <- function(plot) {
+  # A plot's own theme is usually partial, so resolve it the way the device will:
+  # against the session theme.
+  resolved <- ggplot2::theme_get() + plot$theme
+
+  overrides <- list()
+  for (name in names(resolved)) {
+    family <- tryCatch(resolved[[name]]$family, error = function(e) NULL)
+    if (is.null(family) || !is.character(family) || !any(grepl("^OPI ", family))) next
+
+    canonical <- canonical_family(family[[1L]])
+    # Partial elements: adding a theme merges properties, so only `family` changes
+    # and the element's colour, size and weight stay as the theme set them. The
+    # test is by class, not by name: `geom` and every `geom.*` element carry an
+    # element_geom, and handing one back as element_text would corrupt it. S7 /
+    # ggplot2 store the namespaced class name, so "element_geom" alone does not
+    # match.
+    overrides[[name]] <- if (inherits(resolved[[name]], "ggplot2::element_geom")) {
+      ggplot2::element_geom(family = canonical)
+    } else {
+      ggplot2::element_text(family = canonical)
+    }
+  }
+
+  if (length(overrides) == 0L) return(plot)
+  plot + do.call(ggplot2::theme, overrides)
 }
 
 # ragg ignores `background` for JPEG entirely (measured: white, a tint, NA and

@@ -28,7 +28,10 @@ pipe; a character value here means the arguments were swapped.}
 \code{jpeg}/\code{jpg}, \code{tiff}/\code{tif}, \code{svg} or \code{pdf}. SVG goes through \code{svglite}.
 PDF goes through \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}} where cairo is usable and through
 \code{grDevices::quartz(type = "pdf")} on macOS, which is the only PDF device that
-works there without XQuartz.}
+works there without XQuartz. For PDF the plot's font families are switched to
+the canonical \verb{Source Sans 3} names first: neither device can resolve the
+\code{OPI}-prefixed alias, which exists only in R's font registry, so an installed
+family would never be found under it.}
 
 \item{size}{Figure size preset: \code{"standard"} (700x400), \code{"wide"} (1000x400)
 or \code{"tall"} (700x500) pixels at 96 dpi. At the default \code{dpi = 192} they

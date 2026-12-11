@@ -165,7 +165,9 @@ A few things worth knowing:
     through `cairo_pdf()` on Linux and Windows, or `quartz(type = "pdf")` on
     macOS. Neither reads R's font registry -- cairo resolves fonts through
     fontconfig, quartz through CoreText -- so PDF is the one format where the
-    family has to be installed to keep the typeface.
+    family has to be installed to keep the typeface. For that reason the PDF path
+    also asks for the canonical `Source Sans 3` names rather than the private
+    `OPI` alias, which a system lookup could never match.
   * **Tables.** `ojo_save_table()` fills in what `gt::gtsave()` leaves out: it
     creates missing directories, sizes the browser viewport from the table's own
     `width` preset, and stamps the 2x resolution into the PNG, because Chromium

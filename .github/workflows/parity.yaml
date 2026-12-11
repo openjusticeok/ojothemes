@@ -94,13 +94,48 @@ jobs:
         run: brew install --cask font-source-sans-3
 
       # The test is only meaningful if the family really is installed, so assert
-      # that before trusting the result.
+      # that before trusting the result. fontd is asynchronous, so poll for a few
+      # seconds rather than racing it -- and on a timeout print what *is* there, so
+      # a failure says whether the files never landed or fontd registered them
+      # under another name.
       - name: The OS now provides Source Sans 3
         if: runner.os == 'macOS'
         shell: Rscript {0}
         run: |
-          installed <- "Source Sans 3" %in% systemfonts::system_fonts()$family
-          if (!installed) stop("the cask did not register the family; the shadowing test would prove nothing")
+          installed <- FALSE
+          for (attempt in seq_len(15)) {
+            system_fonts <- systemfonts::system_fonts()
+            if ("Source Sans 3" %in% system_fonts$family) {
+              installed <- TRUE
+              break
+            }
+            Sys.sleep(1)
+          }
+
+          if (!installed) {
+            message("Source Sans 3 did not appear after 15s; here is what the OS has:")
+            hits <- system_fonts[
+              grepl("source", system_fonts$family, ignore.case = TRUE) |
+                grepl("SourceSans3", system_fonts$path, ignore.case = TRUE),
+              c("family", "name", "path"),
+              drop = FALSE
+            ]
+            message("matching system fonts: ", nrow(hits))
+            if (nrow(hits) > 0L) print(hits) else message("  (none)")
+
+            # Files on disk but not in the table means fontd missed them; no files
+            # at all means the cask did not install anything where it claimed.
+            dirs <- c("/Library/Fonts", path.expand("~/Library/Fonts"))
+            on_disk <- unlist(lapply(dirs, function(dir) {
+              list.files(dir, pattern = "source ?sans|SourceSans3",
+                         ignore.case = TRUE, full.names = TRUE)
+            }))
+            message("files on disk: ", length(on_disk))
+            if (length(on_disk) > 0L) print(on_disk) else message("  (none in ", paste(dirs, collapse = " or "), ")")
+
+            stop("Source Sans 3 is not in systemfonts::system_fonts() after 15s")
+          }
+          message("Source Sans 3 registered after ", attempt, "s")
 
       - name: Fonts and rendering parity
         run: Rscript -e 'testthat::test_local(filter = "fonts|rendering-parity|theme_opi")'

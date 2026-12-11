@@ -357,3 +357,82 @@ test_that("the PDF device follows what the build can actually do", {
   # no PDF device at all: say so and point at the format that always works
   expect_error(pdf_device(aqua = FALSE, cairo = FALSE), "needs a PDF device")
 })
+
+test_that("a PDF asks for family names a PDF device can actually resolve", {
+  plot <- demo_save_plot() + theme_opi()
+
+  # the alias is what raster and SVG need: a registry name an installed copy
+  # cannot shadow
+  alias <- ggplot2::theme_get() + plot$theme
+  expect_equal(ggplot2::calc_element("text", alias)$family, ss3_graphics_family)
+
+  # neither fontconfig nor CoreText has ever heard of the alias, so a PDF lookup
+  # for it fails even when Source Sans 3 is installed
+  fixed <- ggplot2::theme_get() + pdf_canonical_fonts(plot)$theme
+  expect_equal(ggplot2::calc_element("text", fixed)$family, "Source Sans 3")
+  expect_equal(ggplot2::calc_element("plot.subtitle", fixed)$family,
+               "Source Sans 3 SemiBold")
+  expect_equal(ggplot2::calc_element("geom", fixed)$family, "Source Sans 3")
+
+  # family-only: adding a theme merges properties, so nothing else moves
+  expect_equal(ggplot2::calc_element("text", fixed)$size,
+               ggplot2::calc_element("text", alias)$size)
+  expect_equal(ggplot2::calc_element("text", fixed)$colour,
+               ggplot2::calc_element("text", alias)$colour)
+  expect_equal(ggplot2::calc_element("plot.subtitle", fixed)$face, "italic")
+  expect_equal(ggplot2::calc_element("plot.title", fixed)$face, "bold")
+})
+
+test_that("a plot set in a family the PDF devices know is left alone", {
+  # base_family = "DejaVu Sans" means nothing in the theme carries the alias: not
+  # the body text, not the geom defaults, not the subtitle (which only switches to
+  # a semibold family for Source Sans 3)
+  plot <- demo_save_plot() + theme_opi(base_family = "DejaVu Sans")
+
+  expect_identical(pdf_canonical_fonts(plot), plot)
+
+  resolved <- ggplot2::theme_get() + pdf_canonical_fonts(plot)$theme
+  expect_equal(ggplot2::calc_element("text", resolved)$family, "DejaVu Sans")
+})
+
+test_that("the rewrite also covers families inherited from the session theme", {
+  old <- ggplot2::get_theme()
+  withr::defer(ggplot2::set_theme(old))
+  ggplot2::set_theme(theme_opi())
+
+  # a bare plot has no theme of its own: the alias comes from the session
+  fixed <- pdf_canonical_fonts(demo_save_plot())
+  resolved <- ggplot2::theme_get() + fixed$theme
+
+  expect_equal(ggplot2::calc_element("text", resolved)$family, "Source Sans 3")
+})
+
+test_that("a geom.* element keeps its element_geom type when the family is rewritten", {
+  # geom.text is a geom element, not a text element: handing it back as
+  # element_text would give ggplot2 the wrong element type. calc_element() cannot
+  # resolve geom.* (they are outside the element tree), so read the merged theme
+  # and then check that the family still reaches the layer.
+  # a text-only plot, so layer 1 is the one that carries a family
+  plot <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, label = cyl)) +
+    ggplot2::geom_text() +
+    theme_opi() +
+    ggplot2::theme(geom.text = ggplot2::element_geom(family = ss3_graphics_family))
+
+  before <- ggplot2::theme_get() + plot$theme
+  expect_true(inherits(before[["geom.text"]], "ggplot2::element_geom"))
+  expect_equal(before[["geom.text"]]$family, ss3_graphics_family)
+
+  fixed <- pdf_canonical_fonts(plot)
+  after <- ggplot2::theme_get() + fixed$theme
+  expect_true(inherits(after[["geom.text"]], "ggplot2::element_geom"))
+  expect_equal(after[["geom.text"]]$family, "Source Sans 3")
+
+  # and the rewrite does not disturb the parent geom element the theme set
+  expect_equal(after[["geom"]]$ink, opi_gray)
+  expect_equal(after[["geom"]]$family, "Source Sans 3")
+
+  # the family the layer actually draws with comes from geom.text
+  drawn <- function(p) unique(ggplot2::ggplot_build(p)$data[[1]]$family)
+  expect_equal(drawn(plot), ss3_graphics_family)
+  expect_equal(drawn(fixed), "Source Sans 3")
+})
