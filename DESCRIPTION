@@ -24,8 +24,9 @@ Authors@R:
 Description: This package contains themes for ggplot2 plots and gt tables that follow the OK Policy style.
 License: GPL (>= 3) + file LICENSE
 Encoding: UTF-8
-LazyData: true
 Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
 Imports:
     base64enc,
     colorspace,

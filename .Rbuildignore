@@ -15,4 +15,5 @@
 ^result$
 ^\.jj$
 ^\.env$
+^\.envrc$
 ^ssl$

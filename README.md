@@ -1,6 +1,10 @@
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
 # ojothemes
 
-This package contains OK Policy branded themes for `{ggplot2}` plots and `{gt}` tables.
+This package contains OK Policy branded themes for `{ggplot2}` plots and
+`{gt}` tables.
 
 ## {ggplot2}
 

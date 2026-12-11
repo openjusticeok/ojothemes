@@ -33,6 +33,6 @@ A function will be called with a single argument, the plot data. The return valu
 \item{inherit.aes}{If FALSE, overrides the default aesthetics, rather than combining with them. This is most useful for helper functions that define both data and aesthetics and shouldn't inherit behaviour from the default plot specification, e.g. borders.}
 }
 \description{
-A custom version of the geom_col() geom that uses GeomColOJO, a narrower version of the ggproto object, instead of the default
+A custom version of the geom_col() geom that uses \code{GeomColOPI}, a narrower version of the ggproto object, instead of the default
 (this makes the bars skinnier and nice looking consistently)
 }

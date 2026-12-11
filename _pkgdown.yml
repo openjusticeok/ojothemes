@@ -2,3 +2,55 @@ url: https://openjusticeok.github.io/ojothemes/
 template:
   bootstrap: 5
 
+reference:
+- title: ggplot2 themes
+  desc: >
+    `theme_opi()` applies the theme and the OPI color scales together;
+    `theme_opi_base()` is the theme on its own.
+  contents:
+  - theme_opi
+  - theme_opi_base
+  - ojo_set_theme
+- title: ggplot2 scales
+  contents:
+  - scale_color_opi
+  - scale_fill_opi
+- title: Palettes and colors
+  desc: >
+    Hex codes from the OK Policy data visualization style guide. The `opi_*`
+    vectors are the individual brand colors; the `palette_*` vectors are the
+    ordered palettes the scales draw from.
+  contents:
+  - palette_opi_main
+  - palette_opi_extended
+  - opi_blue
+  - opi_blue_light
+  - opi_blue_palette
+  - opi_red
+  - opi_red_light
+  - opi_red_palette
+  - opi_yellow
+  - opi_yellow_light
+  - opi_yellow_palette
+  - opi_gray
+- title: Geoms
+  desc: >
+    ggplot2 geoms with the style guide's defaults — narrower columns and finer
+    lines.
+  contents:
+  - starts_with("geom_")
+- title: Labels and captions
+  contents:
+  - ojo_labs
+  - ojo_make_caption
+  - ojo_source_text
+  - ojo_analyst_name_text
+  - ojo_gt_captions
+  - opi_subhead_text
+- title: gt tables
+  contents:
+  - gt_opi
+  - gt_base
+- title: Saving plots
+  contents:
+  - ojo_save_plot

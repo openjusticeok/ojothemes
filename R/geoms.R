@@ -4,7 +4,9 @@
 #' This is a near-exact copy of the default ggplot2 GeomCol ggproto object.
 #' The only difference is that I've adjusted it to make the default column width smaller.
 #' This ensures that it looks right no matter what the scale of the data you're using.
-GeomColOJO <- ggplot2::ggproto(
+#'
+#' @keywords internal
+GeomColOPI <- ggplot2::ggproto(
   "GeomCol",
   ggplot2::GeomRect,
   required_aes = c("x", "y"),
@@ -27,7 +29,7 @@ GeomColOJO <- ggplot2::ggproto(
 #' geom_col in the OK Policy style
 #'
 #' @description
-#' A custom version of the geom_col() geom that uses GeomColOJO, a narrower version of the ggproto object, instead of the default
+#' A custom version of the geom_col() geom that uses `GeomColOPI`, a narrower version of the ggproto object, instead of the default
 #' (this makes the bars skinnier and nice looking consistently)
 #'
 #' @param mapping Set of aesthetic mappings created by aes() or aes_(). If specified and inherit.aes = TRUE (the default), it is combined with the default mapping at the top level of the plot. You must supply mapping if there is no plot mapping.
@@ -54,7 +56,7 @@ geom_col <- function(mapping = NULL, data = NULL,
     data = data,
     mapping = mapping,
     stat = "identity",
-    geom = GeomColOJO, # Use the narrower version of the ggproto object instead
+    geom = GeomColOPI, # Use the narrower version of the ggproto object instead
     position = position,
     show.legend = show.legend,
     inherit.aes = inherit.aes,

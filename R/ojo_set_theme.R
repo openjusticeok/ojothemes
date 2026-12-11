@@ -49,7 +49,7 @@ ojo_set_theme <- function(theme = "opi",
   # set default colors for monochromatic geoms ------------------------------
   ggplot2::update_geom_defaults("bar", list(fill = default_color))
   # Update the default color for the narrower version of geom_col()
-  ggplot2::update_geom_defaults("colOJO", list(fill = default_color))
+  ggplot2::update_geom_defaults("colOPI", list(fill = default_color))
   ggplot2::update_geom_defaults("point", list(colour = default_color))
   ggplot2::update_geom_defaults("line", list(colour = default_color))
   ggplot2::update_geom_defaults("step", list(colour = default_color))
