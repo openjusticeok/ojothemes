@@ -42,7 +42,7 @@ opi_blue_palette <- colorRampPalette(c(opi_blue_light, opi_blue))
 #' @title OPI Red
 #' @name opi_red
 #' @export
-opi_red <- "#982422"
+opi_red <- "#972421"
 #' @title OPI Red light
 #' @name opi_red_light
 #' @export
@@ -54,6 +54,17 @@ opi_red_light <- colorspace::lighten(opi_red, amount = 0.95)
 #'
 #' @export
 opi_red_palette <- colorRampPalette(c(opi_red_light, opi_red))
+
+#' @title OPI Gray
+#'
+#' @description
+#' The body-text gray from the OK Policy Comms spec. This is not
+#' `palette_opi_main`'s grey (#7f7f7f), which is a chart mark colour; this one is
+#' for type: table body cells, column labels, source notes and subtitles.
+#'
+#' @name opi_gray
+#' @export
+opi_gray <- "#595959"
 
 #' @title OPI yellow
 #' @name opi_yellow

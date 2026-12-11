@@ -39,7 +39,9 @@ gt_base <- function(data,
       heading.border.bottom.style = "none",
       data_row.padding = gt::px(7),
       column_labels.font.size = gt::px(font_size),
-      table.border.bottom.style = "none"
+      table.border.bottom.style = "none",
+      # body cells, source notes and footnotes inherit this
+      table.font.color = opi_gray
     ) |>
     gt::tab_options(
       column_labels.font.size = "medium",
@@ -49,30 +51,32 @@ gt_base <- function(data,
     ) |>
     # Bold / uppercase column names
     gt::tab_style(
-      style = gt::cell_text(color = "#333333",
+      style = gt::cell_text(color = opi_gray,
                             transform = "uppercase",
                             weight = "bold"),
       locations = gt::cells_column_labels(tidyselect::everything())
     ) |>
-    # Bold / big title
+    # Bold / big / left title
     gt::tab_style(
       style = list(
         gt::cell_text(weight = "bold",
+                      align = "left",
                       size = gt::px(font_size * 2))
       ),
       locations = gt::cells_title(groups = "title")
     ) |>
-    # Italicized / slightly big subtitle
+    # Semibold italic subtitle, one step down in size
     gt::tab_style(
       style = list(
-        gt::cell_text(style = "italic",
-                      color = "#333333",
+        gt::cell_text(weight = 600,
+                      style = "italic",
+                      color = opi_gray,
                       size = gt::px(font_size * 1.25))
       ),
       locations = gt::cells_title(groups = "subtitle")
     ) |>
     gt::tab_style(
-      style = gt::cell_text(color = "#333333",
+      style = gt::cell_text(color = opi_gray,
                             transform = "uppercase",
                             weight = "bold"),
       locations = gt::cells_column_spanners(tidyselect::everything())
@@ -121,6 +125,9 @@ gt_base <- function(data,
 #'   file) wants the default. Ignored for Typst output, which has no CSS.
 #' @param id Optional. The HTML id the table's scoped CSS hangs off. Defaults to
 #'   a session-unique `ojothemes-table-N`; set it for a stable anchor.
+#' @param width Table width preset: `"auto"` (default, gt decides), `"full"`
+#'   (453px) or `"half"` (215px). Applied before `...`, so a `table.width` in
+#'   `...` still overrides it.
 #' @param ... Additional arguments passed to [gt::tab_options()]. They are
 #'   applied last, so they override anything the theme sets.
 #'
@@ -138,8 +145,10 @@ gt_opi <- function(data,
                     analyst_name = NA, source = NA,
                     embed_fonts = !isTRUE(getOption("knitr.in.progress")),
                     id = NULL,
+                    width = c("auto", "full", "half"),
                     ...){
 
+  width <- match.arg(width)
   typst <- is_typst_output()
   table_id <- if (is.null(id)) ojothemes_table_id() else id
   embed <- isTRUE(embed_fonts) && chosen_font %in% embeddable_families()
@@ -158,16 +167,17 @@ gt_opi <- function(data,
     # browser default serif.
     gt::opt_table_font(font = if (typst) chosen_font else c(chosen_font, "sans-serif"),
                        add = !typst) |>
-    # Format title
+    # Format title: Comms red, bold and left (the weight and alignment come from
+    # gt_base(), this adds the colour and the rule)
     gt::tab_style(
       style = list(
-        gt::cell_text(color = ojothemes::opi_red),
+        gt::cell_text(color = opi_red, weight = "bold", align = "left"),
         gt::css(padding.left = "10px",
                 border.left = paste0("10px solid ", opi_red, ";"))
       ),
       locations = gt::cells_title(groups = "title")
     ) |>
-    # Format subtitle
+    # Format subtitle: rule only, the type itself is set in gt_base()
     gt::tab_style(
       style = list(
         gt::css(padding.left = "10px",
@@ -179,6 +189,12 @@ gt_opi <- function(data,
   # Spent only where it does something: typst drops opt_css() output wholesale.
   if (!typst) {
     x <- gt::opt_css(x, ss3_table_css(table_id, embed = embed))
+  }
+
+  # Comms widths, applied before ... so a caller's own table.width still wins.
+  preset <- switch(width, auto = NULL, full = 453, half = 215)
+  if (!is.null(preset)) {
+    x <- gt::tab_options(x, table.width = gt::px(preset))
   }
 
   # Last, so a caller can override the theme's own tab_options() calls.

@@ -34,6 +34,55 @@ test_that("gt_opi returns a gt table with the OPI styles applied", {
   expect_match(html, "Brancen Gregory", fixed = TRUE)
 })
 
+test_that("the title and subtitle carry the Comms typography", {
+  html <- gt_opi_html(demo_table_data(),
+                      title = "A demo table",
+                      subtitle = "Towards beauty in our tables",
+                      embed_fonts = FALSE,
+                      id = "comms")
+
+  title_cell <- regmatches(
+    html, regexpr('<td[^>]*class="gt_heading gt_title[^"]*"[^>]*>', html)
+  )
+  subtitle_cell <- regmatches(
+    html, regexpr('<td[^>]*class="gt_heading gt_subtitle[^"]*"[^>]*>', html)
+  )
+
+  # title: Comms red, bold, left
+  expect_match(title_cell, "color: #972421", fixed = TRUE)
+  expect_match(title_cell, "font-weight: bold", fixed = TRUE)
+  expect_match(title_cell, "text-align: left", fixed = TRUE)
+
+  # subtitle: gray, weight 600, italic -- the pair the vendored 600 italic covers
+  expect_match(subtitle_cell, "color: #595959", fixed = TRUE)
+  expect_match(subtitle_cell, "font-weight: 600", fixed = TRUE)
+  expect_match(subtitle_cell, "font-style: italic", fixed = TRUE)
+})
+
+test_that("body, labels and notes use the Comms gray", {
+  html <- gt_opi_html(demo_table_data(),
+                      analyst_name = "Brancen Gregory",
+                      source = ojo_source_text("oscn"),
+                      embed_fonts = FALSE)
+
+  # table.font.color is what body cells, source notes and footnotes inherit
+  expect_match(html, "color: #595959", fixed = TRUE)
+  expect_false(grepl("#333333", html, fixed = TRUE))
+})
+
+test_that("width presets render the Comms pixel widths", {
+  expect_match(gt_opi_html(demo_table_data(), embed_fonts = FALSE, width = "full"),
+               "width: 453px", fixed = TRUE)
+  expect_match(gt_opi_html(demo_table_data(), embed_fonts = FALSE, width = "half"),
+               "width: 215px", fixed = TRUE)
+
+  # ... is applied last, so an explicit table.width replaces the preset
+  override <- gt_opi_html(demo_table_data(), embed_fonts = FALSE,
+                          width = "full", table.width = gt::px(600))
+  expect_match(override, "width: 600px", fixed = TRUE)
+  expect_false(grepl("width: 453px", override, fixed = TRUE))
+})
+
 test_that("embed_fonts = TRUE inlines all four vendored faces", {
   html <- gt_opi_html(demo_table_data(), embed_fonts = TRUE)
 

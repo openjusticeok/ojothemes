@@ -15,6 +15,7 @@ gt_opi(
   source = NA,
   embed_fonts = !isTRUE(getOption("knitr.in.progress")),
   id = NULL,
+  width = c("auto", "full", "half"),
   ...
 )
 }
@@ -46,6 +47,10 @@ file) wants the default. Ignored for Typst output, which has no CSS.}
 
 \item{id}{Optional. The HTML id the table's scoped CSS hangs off. Defaults to
 a session-unique \code{ojothemes-table-N}; set it for a stable anchor.}
+
+\item{width}{Table width preset: \code{"auto"} (default, gt decides), \code{"full"}
+(453px) or \code{"half"} (215px). Applied before \code{...}, so a \code{table.width} in
+\code{...} still overrides it.}
 
 \item{...}{Additional arguments passed to \code{\link[gt:tab_options]{gt::tab_options()}}. They are
 applied last, so they override anything the theme sets.}

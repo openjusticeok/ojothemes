@@ -9,17 +9,22 @@
 * The `opi` theme and `gt_opi()` now use Source Sans 3 instead of Roboto Condensed, and `theme_opi_base()`'s subtitle inherits `base_family` rather than hardcoding a family. `Roboto Condensed` and `Roboto Mono` are no longer registered.
 * Drops `showtext` and `sysfonts`, which changes which devices render the theme font. `ggsave()` (PNG/JPEG/TIFF via ragg, SVG via svglite) and `knitr` with `dev = "ragg_png"` render Source Sans 3; default `knitr` chunks (`dev = "png"`) and `cairo_pdf()`/`pdf()` now fall back to a system sans unless Source Sans 3 is installed at the OS level. Set `dev = "ragg_png"` or install the family to keep the typeface in those outputs.
 * `gt_opi()` no longer calls `gt::google_font()`, so its HTML no longer imports the family from Google Fonts at view time. The faces are embedded instead, and can be switched off (see below).
+* `opi_red` is now `#972421`, the red the style guide's `palette_opi_main` already carried, rather than `#982422`. `gt_opi()` is its only consumer, so the visible change is the table title and its rule.
 
 ## New features
 
 * `gt_opi()` gains `embed_fonts` (default `!isTRUE(getOption("knitr.in.progress"))`), `id`, and `...`. `embed_fonts = TRUE` inlines the font into the table for self-contained HTML; it defaults to `FALSE` under knitr, where a Quarto or R Markdown document owns typography and would otherwise carry a copy per table. `id` pins the HTML id the table's CSS hangs off, and `...` is passed to `gt::tab_options()` last, so callers can override anything the theme sets.
 * `gt_opi()` tags each table with its own HTML id and scopes its injected CSS to it, so several tables in one document no longer restyle each other. The default id is a session counter (`ojothemes-table-N`), which keeps knits reproducible.
 * `gt_opi()` detects Typst output and passes `"Source Sans 3"` as a bare family with no CSS fallback stack, skipping the CSS it would otherwise inject; typst resolves fonts itself and discards CSS.
+* `gt_opi()` gains `width`, a preset of `"auto"` (default), `"full"` (453px) or `"half"` (215px). It is applied before `...`, so a `table.width` passed through `...` still wins.
+* `gt_opi()` and `gt_base()` follow the Comms typography: the title is bold, left-aligned and `opi_red`, the subtitle is weight 600 italic in `opi_gray`, and body cells, column labels, spanners, footnotes and source notes are all `opi_gray` instead of `#333333`.
+* New exported `opi_gray` (`#595959`), the Comms body-text gray. It is not `palette_opi_main`'s grey (`#7f7f7f`), which is a chart mark colour.
 
 ## Typography and rendering
 
 * Source Sans 3 is vendored in `inst/fonts/` (SIL OFL 1.1) and registered from those files in `.onLoad()`, so R makes no network request when the package loads or when `ojothemes::` functions are called. Registration goes through `systemfonts::register_font()`, which writes to the registry that ragg and svglite read.
-* `inst/fonts/` also holds latin `.woff2` subsets of the regular, semibold and bold faces (weights 400, 600, 700), generated from the vendored TTFs. `gt_opi()` base64-encodes them once per session and injects `@font-face` rules, plus a table-wide `font-variant-numeric: tabular-nums` rule, through `gt::opt_css()`. The payload is ~150 kB per table, which is what `embed_fonts` exists to control. Nothing is fetched, in R or in the browser.
+* `inst/fonts/` also holds latin `.woff2` subsets of the regular, semibold, semibold italic and bold faces (weights 400, 600, 600 italic, 700), generated from the vendored TTFs. `gt_opi()` base64-encodes them once per session and injects `@font-face` rules, plus a table-wide `font-variant-numeric: tabular-nums` rule, through `gt::opt_css()`. The payload is ~195 kB per table, which is what `embed_fonts` exists to control. Nothing is fetched, in R or in the browser.
+* `.onLoad()` also registers `"Source Sans 3 SemiBold"`, a second family whose plain face is the semibold weight, so plots can ask for 600 by family name. The subtitle's weight 600 italic is served by its italic slot, which is the face the embedded `600 italic` `@font-face` covers too.
 
 # ojothemes 1.1.3 (2025-08-06)
 
