@@ -6,6 +6,24 @@
 # once per session and hand the same CSS to every table.
 .ojothemes_state <- new.env(parent = emptyenv())
 
+#' Directory holding the vendored Source Sans 3 files
+#'
+#' @description
+#' The TTFs and the latin `.woff2` subsets ojothemes ships, as an absolute path.
+#' Point a typesetter at it when it resolves fonts itself and cannot see R's
+#' graphics registry: `quarto --brand`/Typst (`typst compile --font-path`) and
+#' anything else that wants the faces on disk rather than registered.
+#'
+#' @return A length-one character vector, or `""` when the installed package has
+#' no `inst/fonts` (a source checkout that was never installed, say).
+#' @examples
+#' ojo_font_dir()
+#' list.files(ojo_font_dir(), pattern = "\\.ttf$")
+#' @export
+ojo_font_dir <- function() {
+  system.file("fonts", package = "ojothemes")
+}
+
 # The faces a browser needs for a gt table. 400 is body text, 700 is what gt's
 # "bold" resolves to on column labels, spanners and titles, and the 600 pair
 # covers styles that ask for semibold by name -- gt_base()'s subtitle is italic,
@@ -32,7 +50,7 @@ ss3_font_face_css <- function() {
   cached <- .ojothemes_state$font_face_css
   if (!is.null(cached)) return(cached)
 
-  font_dir <- system.file("fonts", package = "ojothemes")
+  font_dir <- ojo_font_dir()
   if (!nzchar(font_dir)) return(NULL)
 
   faces <- ss3_web_faces()
@@ -54,6 +72,67 @@ ss3_font_face_css <- function() {
   }
 
   .ojothemes_state$font_face_css <- paste(blocks, collapse = "\n")
+}
+
+# The faces we can embed in an SVG. svglite resolves the family through
+# systemfonts and then writes the *font file's own* family name plus weight/style
+# axes into the SVG ("Source Sans 3" with `font-weight: 600; font-style: italic`
+# for a subtitle set in the semibold family), so the @font-face rules have to
+# declare that same name.
+ss3_svg_faces <- function() {
+  faces <- ss3_web_faces()
+  faces$family <- "Source Sans 3"
+  faces
+}
+
+# Which vendored faces a plot asks for. A partial theme only carries the elements
+# it sets, so the session theme fills in the rest. A plot that names a family we
+# have no bytes for gets no rules at all rather than a payload it will not use.
+plot_uses_vendored_font <- function(plot) {
+  collect <- function(theme) {
+    if (is.null(theme)) return(character())
+    families <- unlist(
+      lapply(unclass(theme), function(element) {
+        tryCatch(element$family, error = function(e) NULL)
+      }),
+      use.names = FALSE
+    )
+    unique(families[!is.na(families) & nzchar(families)])
+  }
+
+  declared <- collect(plot$theme)
+  if (length(declared) == 0L) declared <- collect(ggplot2::theme_get())
+  # nothing asks for a family anywhere: theme_grey()'s empty family string is the
+  # common case, and embedding faces nothing will use is 200 kB of dead weight
+  if (length(declared) == 0L) return(FALSE)
+
+  known <- c("Source Sans 3", "Source Sans 3 SemiBold")
+  any(declared %in% known)
+}
+
+# svglite wants a font_face() per weight/style, with the font data itself in the
+# rule. Passing the .woff2 path would emit a reference to a file on this machine.
+ss3_svg_web_fonts <- function(plot) {
+  if (!plot_uses_vendored_font(plot)) return(NULL)
+
+  font_dir <- ojo_font_dir()
+  if (!nzchar(font_dir)) return(NULL)
+
+  faces <- ss3_svg_faces()
+  rules <- list()
+  for (i in seq_len(nrow(faces))) {
+    path <- file.path(font_dir, faces$file[[i]])
+    if (!file.exists(path)) next
+    payload <- base64enc::base64encode(path, linewidth = 0)
+    rules[[length(rules) + 1L]] <- svglite::font_face(
+      family = faces$family[[i]],
+      woff2 = paste0("data:font/woff2;base64,", payload),
+      weight = faces$weight[[i]],
+      style = faces$style[[i]]
+    )
+  }
+
+  if (length(rules) == 0L) NULL else rules
 }
 
 # The families .onLoad() registers, and the vendored file behind each slot.
