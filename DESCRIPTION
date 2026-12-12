@@ -33,7 +33,6 @@ Imports:
     dplyr,
     ggplot2 (>= 4.0.0),
     gt,
-    lifecycle,
     ragg,
     rlang,
     snakecase,

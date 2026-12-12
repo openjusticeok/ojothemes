@@ -7,8 +7,10 @@
 #' itself.
 #'
 #' @param theme The theme you wish to use. Currently only "opi" is available.
-#' @param base_size The base font size for the theme. All fonts are relative to
-#' this value.
+#' @param base_size The base font size in points. All fonts are relative to this
+#'   value, and the default is [theme_opi()]'s -- one figure scale shared by every
+#'   entry point, so a session theme, an explicit `+ theme_opi()` and a `gt_opi()`
+#'   table agree.
 #' @param base_line_size The base line size for the theme. All line sizes are
 #' relative to this value.
 #' @param base_rect_size The base rect size for the theme. All rect sizes are
@@ -22,7 +24,7 @@
 #' @md
 #' @export
 ojo_set_theme <- function(theme = "opi",
-                          base_size = 18,
+                          base_size = opi_base_size,
                           base_line_size = 0.5,
                           base_rect_size = 0.5,
                           scale = "continuous") {

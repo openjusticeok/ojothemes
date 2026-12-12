@@ -8,7 +8,7 @@ gt_base(
   data,
   title = NA,
   subtitle = NA,
-  font_size = 14,
+  font_size = opi_base_size,
   format_cols = TRUE,
   analyst_name = NA,
   source = NA,
