@@ -198,5 +198,16 @@ gt_opi <- function(data,
   }
 
   # Last, so a caller can override the theme's own tab_options() calls.
-  gt::tab_options(x, ...)
+  x <- gt::tab_options(x, ...)
+
+  # gt keeps table.width inside the built CSS rather than in `_options`, so there
+  # is no way to read the width back off a finished table. ojo_save_table() needs
+  # it for the browser viewport, so record the preset here.
+  attr(x, "ojothemes_width") <- preset
+  # The style-guide rule down the left of the title is a 10 px cell border on a
+  # table whose layout is collapsible, and Chromium reports that table's box 5 px
+  # narrower than the width gt declares. ojo_save_table() compensates; this flag is
+  # what tells it to.
+  attr(x, "ojothemes_title_rule") <- any(!is.na(c(title, subtitle)))
+  x
 }

@@ -99,6 +99,7 @@ wrote, which makes it a drop-in for a targets pipeline:
 }
 }
 \seealso{
-\code{\link[=ojo_plot_dims]{ojo_plot_dims()}} for the same dimensions as numbers, and
-\code{\link[=ojo_knitr_setup]{ojo_knitr_setup()}} to make a knit chunk render the same figure.
+\code{\link[=ojo_save_table]{ojo_save_table()}} for \code{gt} tables, \code{\link[=ojo_plot_dims]{ojo_plot_dims()}} for the same
+dimensions as numbers, and \code{\link[=ojo_knitr_setup]{ojo_knitr_setup()}} to make a knit chunk render
+the same figure.
 }

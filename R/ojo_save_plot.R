@@ -58,8 +58,9 @@
 #' @param ... Further arguments passed to [ggplot2::ggsave()].
 #'
 #' @return The path written, invisibly.
-#' @seealso [ojo_plot_dims()] for the same dimensions as numbers, and
-#'   [ojo_knitr_setup()] to make a knit chunk render the same figure.
+#' @seealso [ojo_save_table()] for `gt` tables, [ojo_plot_dims()] for the same
+#'   dimensions as numbers, and [ojo_knitr_setup()] to make a knit chunk render
+#'   the same figure.
 #' @examples
 #' \dontrun{
 #' (ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +

@@ -51,9 +51,15 @@ reference:
   contents:
   - gt_opi
   - gt_base
-- title: Saving plots
+- title: Saving plots and tables
+  desc: >
+    Pipe-first persistence for both halves of the package: the same size presets,
+    2x output by default, and the resolved path back for `tar_target(format =
+    "file")`. `ojo_plot_dims()` and `ojo_knitr_setup()` keep chunks and saved
+    figures on the same dimensions.
   contents:
   - ojo_save_plot
+  - ojo_save_table
   - ojo_plot_dims
   - ojo_knitr_setup
 - title: Fonts
