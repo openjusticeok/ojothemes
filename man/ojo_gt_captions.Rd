@@ -2,7 +2,7 @@
 % Please edit documentation in R/ojo_labs.R
 \name{ojo_gt_captions}
 \alias{ojo_gt_captions}
-\title{OJO gt caption / source note with defaults}
+\title{gt caption / source note with defaults}
 \usage{
 ojo_gt_captions(x, analyst_name = NA, source = NA)
 }

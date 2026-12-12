@@ -1,13 +1,27 @@
-#' @title OJO version of the ggproto GeomCol object
+#' @title Narrower version of the ggproto GeomCol object
 #'
 #' @description
 #' This is a near-exact copy of the default ggplot2 GeomCol ggproto object.
 #' The only difference is that I've adjusted it to make the default column width smaller.
 #' This ensures that it looks right no matter what the scale of the data you're using.
-GeomColOJO <- ggplot2::ggproto(
+#'
+#' @keywords internal
+GeomColOPI <- ggplot2::ggproto(
   "GeomCol",
   ggplot2::GeomRect,
   required_aes = c("x", "y"),
+
+  # Aesthetics are resolved from the plot's theme, which is where ggplot2 4.0
+  # keeps geom defaults. `fill %||% accent` is what makes a bare geom_col() take
+  # the theme's OPI blue instead of ggplot2's ink-paper mix. A fill that is mapped
+  # to a variable still goes through the scale as before.
+  default_aes = ggplot2::aes(
+    fill = ggplot2::from_theme(fill %||% accent),
+    colour = ggplot2::from_theme(colour %||% NA),
+    linewidth = ggplot2::from_theme(borderwidth),
+    linetype = ggplot2::from_theme(bordertype),
+    alpha = NA
+  ),
 
   setup_data = function(data, params) {
     data$width <- data$width %||%
@@ -24,10 +38,10 @@ GeomColOJO <- ggplot2::ggproto(
   }
 )
 
-#' geom_col in the Open Justice Oklahoma style
+#' geom_col in the OK Policy style
 #'
 #' @description
-#' A custom version of the geom_col() geom that uses the OJO version of the ggproto object instead of the default
+#' A custom version of the geom_col() geom that uses `GeomColOPI`, a narrower version of the ggproto object, instead of the default
 #' (this makes the bars skinnier and nice looking consistently)
 #'
 #' @param mapping Set of aesthetic mappings created by aes() or aes_(). If specified and inherit.aes = TRUE (the default), it is combined with the default mapping at the top level of the plot. You must supply mapping if there is no plot mapping.
@@ -54,7 +68,7 @@ geom_col <- function(mapping = NULL, data = NULL,
     data = data,
     mapping = mapping,
     stat = "identity",
-    geom = GeomColOJO, # Use OJO version of the ggproto object instead
+    geom = GeomColOPI, # Use the narrower version of the ggproto object instead
     position = position,
     show.legend = show.legend,
     inherit.aes = inherit.aes,
@@ -65,7 +79,7 @@ geom_col <- function(mapping = NULL, data = NULL,
   )
 }
 
-#' geom_bar in the Open Justice Oklahoma style
+#' geom_bar in the OK Policy style
 #'
 #' #' #' Submit `?ggplot2::geom_bar` to see the full documentation for `geom_bar()`
 #'
@@ -78,7 +92,7 @@ geom_bar <- function(mapping = NULL, width = 0.7, ...) {
   ggplot2::geom_bar(mapping = mapping, width = width, ...)
 }
 
-#' geom_jitter in the Open Justice Oklahoma style
+#' geom_jitter in the OK Policy style
 #'
 #' #' Submit `?ggplot2::geom_jitter` to see the full documentation for `geom_jitter()`
 #'
@@ -91,7 +105,7 @@ geom_jitter <- function(mapping = NULL, size = 3, ...) {
   ggplot2::geom_jitter(mapping = mapping, size = size, ...)
 }
 
-#' geom_line in the Open Justice Oklahoma style
+#' geom_line in the OK Policy style
 #'
 #' Submit `?ggplot2::geom_line` to see the full documentation for `geom_line()`
 #'
@@ -104,33 +118,33 @@ geom_line <- function(mapping = NULL, linewidth = 1.5, ...) {
   ggplot2::geom_line(mapping = mapping, linewidth = linewidth, ...)
 }
 
-#' geom_step in the Open Justice Oklahoma style
+#' geom_step in the OK Policy style
 #'
 #' Submit `?ggplot2::geom_step` to see the full documentation for `geom_step()`
 #'
 #' @md
 #' @param mapping mapping from ggplot2
-#' @param size line size
+#' @param linewidth line size
 #' @param ... other arguments passed to \code{geom_step()}
 #' @export
-geom_step <- function(mapping = NULL, size = 1, ...) {
-  ggplot2::geom_step(mapping = mapping, size = size, ...)
+geom_step <- function(mapping = NULL, linewidth = 1, ...) {
+  ggplot2::geom_step(mapping = mapping, linewidth = linewidth, ...)
 }
 
-#' geom_path in the Open Justice Oklahoma style
+#' geom_path in the OK Policy style
 #'
 #' Submit `?ggplot2::geom_path` to see the full documentation for `geom_path()`
 #'
 #' @md
 #' @param mapping mapping from ggplot2
-#' @param size line size
+#' @param linewidth line size
 #' @param ... other arguments passed to \code{geom_path()}
 #' @export
-geom_path <- function(mapping = NULL, size = 1, ...) {
-  ggplot2::geom_path(mapping = mapping, size = size, ...)
+geom_path <- function(mapping = NULL, linewidth = 1, ...) {
+  ggplot2::geom_path(mapping = mapping, linewidth = linewidth, ...)
 }
 
-#' geom_point in the Open Justice Oklahoma style
+#' geom_point in the OK Policy style
 #'
 #' Submit `?ggplot2::geom_point` to see the full documentation for `geom_point()`
 #'
@@ -143,14 +157,14 @@ geom_point <- function(mapping = NULL, size = 3, ...) {
   ggplot2::geom_point(mapping = mapping, size = size, ...)
 }
 
-#' geom_point in the Open Justice Oklahoma style
+#' geom_text in the OK Policy style
 #'
-#' Submit `?ggplot2::geom_point` to see the full documentation for `geom_point()`
+#' Submit `?ggplot2::geom_text` to see the full documentation for `geom_text()`
 #'
 #' @md
 #' @param mapping mapping from ggplot2
 #' @param size text size
-#' @param ... other arguments passed to \code{geom_point()}
+#' @param ... other arguments passed to \code{geom_text()}
 #' @export
 geom_text <- function(mapping = NULL, size = 1 / 0.352777778, ...) {
   ggplot2::geom_text(mapping = mapping, size = size, ...)

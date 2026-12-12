@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' data-engine-version='2.0' width='720.00pt' height='576.00pt' viewBox='0 0 720.00 576.00'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<rect x='0.00' y='0.00' width='720.00' height='576.00' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
+</g>
+<defs>
+  <clipPath id='cpMzEuNjF8NzE0LjUyfDI3LjIyfDU0My4xNA=='>
+    <rect x='31.61' y='27.22' width='682.91' height='515.92' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzEuNjF8NzE0LjUyfDI3LjIyfDU0My4xNA==)'>
+<polyline points='31.61,519.69 714.52,519.69 ' style='stroke-width: 1.07; stroke: #CCCCCC; stroke-linecap: butt;' />
+<polyline points='31.61,409.33 714.52,409.33 ' style='stroke-width: 1.07; stroke: #CCCCCC; stroke-linecap: butt;' />
+<polyline points='31.61,298.98 714.52,298.98 ' style='stroke-width: 1.07; stroke: #CCCCCC; stroke-linecap: butt;' />
+<polyline points='31.61,188.62 714.52,188.62 ' style='stroke-width: 1.07; stroke: #CCCCCC; stroke-linecap: butt;' />
+<polyline points='31.61,78.26 714.52,78.26 ' style='stroke-width: 1.07; stroke: #CCCCCC; stroke-linecap: butt;' />
+<rect x='427.85' y='50.67' width='255.63' height='469.02' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2F507F;' />
+<rect x='62.65' y='175.38' width='255.63' height='344.31' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2F507F;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<text x='29.42' y='523.48' text-anchor='end' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='6.12px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='29.42' y='413.12' text-anchor='end' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='6.12px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text x='29.42' y='302.76' text-anchor='end' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='6.12px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='29.42' y='192.41' text-anchor='end' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='6.12px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='29.42' y='82.05' text-anchor='end' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='6.12px' lengthAdjust='spacingAndGlyphs'>4</text>
+<polyline points='190.47,545.88 190.47,543.14 ' style='stroke-width: 1.07; stroke: #595959; stroke-linecap: butt;' />
+<polyline points='373.07,545.88 373.07,543.14 ' style='stroke-width: 1.07; stroke: #595959; stroke-linecap: butt;' />
+<polyline points='555.66,545.88 555.66,543.14 ' style='stroke-width: 1.07; stroke: #595959; stroke-linecap: butt;' />
+<text x='190.47' y='555.64' text-anchor='middle' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='12.24px' lengthAdjust='spacingAndGlyphs'>85</text>
+<text x='373.07' y='555.64' text-anchor='middle' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='12.24px' lengthAdjust='spacingAndGlyphs'>90</text>
+<text x='555.66' y='555.64' text-anchor='middle' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='12.24px' lengthAdjust='spacingAndGlyphs'>95</text>
+<text x='373.07' y='568.24' text-anchor='middle' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='44.64px' lengthAdjust='spacingAndGlyphs'>variable1</text>
+<text transform='translate(14.19,285.18) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; fill: #595959; font-family: sans;' textLength='44.64px' lengthAdjust='spacingAndGlyphs'>variable2</text>
+<text x='5.48' y='19.42' style='font-size: 17.60px; font-weight: bold; fill: #972421; font-family: sans;' textLength='132.10px' lengthAdjust='spacingAndGlyphs'>demo-theme_opi</text>
+</g>
+</svg>

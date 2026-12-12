@@ -1,5 +1,5 @@
 {
-  description = "ojothemes — OPI/TOK themes for ggplot2 and gt (R package)";
+  description = "ojothemes — OPI themes for ggplot2 and gt (R package)";
 
   inputs = {
     nixpkgs.url = "github:rstats-on-nix/nixpkgs/r-daily";
@@ -20,29 +20,32 @@
         let
           # Runtime deps (DESCRIPTION: Imports).
           rImports = with pkgs.rPackages; [
+            base64enc
             colorspace
             dplyr
             ggplot2
             gt
             ragg
             rlang
-            showtext
             snakecase
-            svglite
-            sysfonts
             systemfonts
             tidyselect
           ];
 
           # Suggests used by vignettes/tests; needed for `devtools::check()`.
           rSuggests = with pkgs.rPackages; [
+            chromote
             ggrepel
             knitr
             lubridate
+            png
             rmarkdown
+            svglite
             testthat
             tibble
             vdiffr
+            webshot2
+            withr
           ];
 
           rDev = with pkgs.rPackages; [

@@ -13,3 +13,7 @@
 ^flake\.lock$
 ^\.direnv$
 ^result$
+^\.jj$
+^\.env$
+^\.envrc$
+^ssl$

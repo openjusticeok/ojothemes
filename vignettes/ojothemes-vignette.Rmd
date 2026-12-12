@@ -1,8 +1,8 @@
 ---
-title: "ojoThemes Guide"
+title: "The ojothemes guide"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{ojothemes-vignette}
+  %\VignetteIndexEntry{The ojothemes guide}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -14,7 +14,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-This guide will walk you through the themes and tools available in the `ojoThemes` package. We'll start by loading the package (plus `tidyverse` and `ojodb` for some test data), then we'll make some example graphs and tables to show you what's available.
+This guide will walk you through the themes and tools available in the `ojothemes` package. We'll start by loading the package (plus `tidyverse` and `ojodb` for some test data), then we'll make some example graphs and tables to show you what's available.
 
 ```{r setup}
 library(ojothemes)
@@ -53,7 +53,7 @@ p1 <- data |>
 p1
 ```
 
-Next, let's gussy this up with our `ojoThemes` tools. First, let's use the `ojothemes::ojo_labs()` function to easily add a nice caption to the plot:
+Next, let's gussy this up with our `ojothemes` tools. First, let's use the `ojothemes::ojo_labs()` function to easily add a nice caption to the plot:
 
 ```{r ojo_labs}
 p1 <- p1 +
@@ -73,30 +73,38 @@ This is just a wrapper for the normal `ggplot2::labs()` function, so we can pass
 
   * Right now, you can use `"oscn"`, `"ocdc"`, or `"ppb"` as the `source` argument to get a pre-written, consistent source note. However, if you're working with something not in one of those domains, you can just tell it something to put in there verbatim, e.g. `source = "Source: Data Pulled from The National Insitute of My Ass database"`.
 
-Next, let's actually apply our themes. There are two ways to do this: the first is to just throw `+ theme_okpi()` onto our ggplot, like so:
+Next, let's actually apply our themes. There are two ways to do this: the first is to just throw `+ theme_opi()` onto our ggplot, like so:
 
-```{r plus_theme_okpi}
-p1 + theme_okpi()
+```{r plus_theme_opi}
+p1 + theme_opi()
 ```
 
-This applies not just the theme / fonts, but the color / fill scales as well. If you want just the theme without the scales, you can do `p1 + theme_okpi_base()`.
+This applies the theme, the fonts, the color / fill palettes and the geom defaults all at once, so an uncolored `geom_col()` or `geom_point()` comes out in OPI blue without any further setting. `theme_opi(base_size = 16)` is the same theme with larger type; `scale_color_opi()` and `scale_fill_opi()` are there if you want the palette on one aesthetic only.
 
-The second way of applying a theme is by using `ojothemes::ojo_set_theme()`. This is probably going to be the most common way of doing things, since we're rarely going to want to use multiple themes in the same script / document / etc. Let's try that same graph in the "ojo" theme this time:
+The second way of applying a theme is by using `ojothemes::ojo_set_theme()`. This is probably going to be the most common way of doing things, since we're rarely going to want to use multiple themes in the same script / document / etc. Let's try that same graph in the "opi" theme this time:
 
-```{r set_theme_okpi}
-ojo_set_theme(theme = "ojo")
+```{r set_theme_opi}
+ojo_set_theme(theme = "opi")
 
 p1
 ```
 
 ## Themes for `gt` tables
 
-This package also has built in themes for tables made with `gt`. You can use these by replacing the normal `gt()` function with one of our themed wrappers (currently `gt_okpi()` and `gt_ojo()`). These have built in arguments for customization:
+This package also has built in themes for tables made with `gt`. You can use these by replacing the normal `gt()` function with one of our themed wrappers (currently `gt_opi()`). These have built in arguments for customization:
 
   * `source` and `analyst_name` (which work just like the `ojo_labs()` function for ggplots)
   * `title` and `subtitle` (self explanatory)
   * `format_cols` (a logical that will apply the auto-styling from `gt` to every column if `TRUE`)
-  * `font` and `font_size` for making really big / small tables.
+  * `chosen_font` and `font_size` for making really big / small tables.
+  * `embed_fonts` (a logical that is already `TRUE` by default at the console and
+    for `gtsave()`, so self-contained HTML needs no argument; it defaults to
+    `FALSE` inside `knitr` / Quarto, where the document owns typography and would
+    otherwise carry a ~150 kB copy per table). When on, it inlines the Source
+    Sans 3 faces as base64 `@font-face` rules, so the table renders in the brand
+    font and fetches nothing.
+  * `id` for pinning the table's HTML id, which is what the table's CSS is scoped
+    to, and `...` for anything else in `gt::tab_options()`.
 
 Here's what a normal, unstyled table looks like...
 
@@ -106,12 +114,12 @@ data |>
   gt()
 ```
 
-...here's what our `gt_okpi()` theme does to it...
+...here's what our `gt_opi()` theme does to it...
 
-```{r gt_okpi}
+```{r gt_opi}
 data |>
   count(race) |>
-  gt_okpi(
+  gt_opi(
     title = "OCDC Bookings by Race",
     subtitle = "January 2024 - October 2024",
     source = "ocdc",
@@ -120,16 +128,64 @@ data |>
   )
 ```
 
-...and finally, here's `gt_ojo()`:
+## Persisting plots and tables
 
-```{r gt_ojo}
-data |>
-  count(race) |>
-  gt_ojo(
-    title = "OCDC Bookings by Race",
-    subtitle = "January 2024 - October 2024",
-    source = "ocdc",
-    analyst_name = "Andrew Bell",
-    format_cols = TRUE
-  )
+Both halves of the package save through the same contract: the object comes
+first so it reads in a pipe, the size presets are the style guide's, output is 2x
+by default so it is sharp on a Retina display, and the function invisibly returns
+the path it wrote, which is what `{targets}` needs:
+
+```r
+tar_target(
+  fig,
+  plot_evictions(data) |> ojo_save_plot("inst/plots/evictions.png"),
+  format = "file"
+)
+
+tar_target(
+  tbl,
+  evictions_table(data) |> ojo_save_table("inst/tables/evictions.png"),
+  format = "file"
+)
+```
+
+A few things worth knowing:
+
+  * **Sizes.** `"standard"` is 700x400, `"wide"` 1000x400, `"tall"` 700x500 --
+    pixels at 96 dpi, so they double at the default `dpi = 192`. The PNG carries
+    that resolution in its `pHYs` chunk, which is what makes Word, Google Docs,
+    Typst and LaTeX lay the figure out at the size you meant. `ojo_plot_dims()`
+    returns the same numbers if you need them.
+  * **Background.** `bg = TRUE` (the default) keeps the white page the theme
+    paints; `bg = FALSE` gives a genuinely transparent PNG, and it also clears the
+    plot's own background, which otherwise covers the transparent canvas.
+  * **Formats.** PNG, JPEG and TIFF go through `ragg`; SVG through `svglite`,
+    with the vendored faces embedded by default (`embed_fonts = TRUE`) so the
+    file looks the same on a machine that does not have Source Sans 3. PDF is
+    not supported yet: no R PDF device reads the font registry ojothemes
+    registers into, so a PDF would come out in a fallback face, and both save
+    functions refuse `.pdf` rather than write one. Use SVG where a vector format
+    is wanted -- it is the one that travels with the typeface intact.
+  * **Tables.** `ojo_save_table()` fills in what `gt::gtsave()` leaves out: it
+    creates missing directories, sizes the browser viewport from the table's own
+    `width` preset, and stamps the 2x resolution into the PNG, because Chromium
+    writes no `pHYs` chunk at all and a 2x table would otherwise paste into a
+    document at double its intended size.
+
+### Quarto, knitr and Typst
+
+A stock chunk is a 7x7 inch figure at 72 dpi -- a quarter of the pixels of a
+saved figure, with the type at a different size relative to the canvas. Call
+`ojo_knitr_setup()` once in a setup chunk and the chunks render exactly what
+`ojo_save_plot()` writes:
+
+```{r, eval = FALSE}
+ojothemes::ojo_knitr_setup(size = "standard", dpi = 192)
+```
+
+Typst and Quarto resolve fonts themselves, so they cannot see R's font registry.
+`ojo_font_dir()` gives them the vendored files directly:
+
+```sh
+typst compile --font-path "$(Rscript -e 'cat(ojothemes::ojo_font_dir())')" report.typ
 ```

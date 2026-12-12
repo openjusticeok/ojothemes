@@ -1,0 +1,383 @@
+#' Save an OPI plot to an image file
+#'
+#' @description
+#' A pipe-first wrapper around [ggplot2::ggsave()] that knows the OPI figure
+#' sizes and sends raster output through `ragg`, so the vendored Source Sans 3
+#' family renders without being installed on the machine. It returns the path it
+#' wrote, which makes it a drop-in for a targets pipeline:
+#'
+#' ```r
+#' tar_target(fig, plot_evictions(data) |> ojo_save_plot("inst/plots/x.png"),
+#'            format = "file")
+#' ```
+#'
+#' @param plot The plot to save. It comes first so it reads left to right in a
+#'   pipe; a character value here means the arguments were swapped.
+#' @param filename Output file name. The extension picks the device: `png`,
+#'   `jpeg`/`jpg`, `tiff`/`tif` or `svg`. PNG, JPEG and TIFF go through `ragg`
+#'   and SVG through `svglite`; all four read the font registry `.onLoad()`
+#'   writes to, so the vendored family renders without being installed. PDF is
+#'   not supported yet -- see `image_device()` for why -- and is refused with an
+#'   error rather than written in a fallback face.
+#' @param size Figure size preset: `"standard"` (700x400), `"wide"` (1000x400)
+#'   or `"tall"` (700x500) pixels at 96 dpi. At the default `dpi = 192` they
+#'   double to 1400x800, 2000x800 and 1400x1000, the 2x Retina output.
+#' @param width,height Explicit dimensions, which override the preset for that
+#'   axis. Supplied in `units`. Explicit `units = "px"` axes are absolute output
+#'   pixels and do not scale with `dpi`, unlike the preset axes they replace.
+#' @param units Units for explicit `width`/`height`. The presets are always
+#'   pixels at 96 dpi, so `units` never changes a preset.
+#' @param dpi Resolution in dots per inch. Presets scale with it: 96 gives the
+#'   1x size, 192 (the default) the 2x size, and the PNG carries that value in
+#'   its `pHYs` chunk so a document that honours it lays the figure out at the
+#'   intended physical size. `"screen"`, `"print"` and `"retina"` are accepted and
+#'   mean 72, 300 and 320, as in [ggplot2::ggsave()].
+#' @param scaling Multiplier handed to `ragg::agg_*()`, which scales rendered
+#'   **text and line weights** while the pixel dimensions stay as requested
+#'   (they come from `dpi`). Useful to make type read larger at a fixed pixel
+#'   size; it is not supersampling, and it changes the figure's proportions.
+#' @param path Directory to write into. When given, the return value is the
+#'   joined path, not the bare `filename`.
+#' @param bg Background: `TRUE` (the default) for the white page the theme
+#'   paints, `FALSE` for a transparent PNG, or a colour to paint the canvas with.
+#'   `FALSE` also clears the plot's `plot.background` **and** `panel.background`
+#'   for the save: a theme that paints an opaque page -- `theme_bw()`,
+#'   `theme_minimal()`, `theme_grey()` -- would otherwise cover the transparent
+#'   canvas, and clearing only the page would leave an opaque data rectangle
+#'   inside a transparent margin. `NA` is accepted as a synonym for `FALSE`.
+#'   JPEG has no alpha channel and ragg ignores its `background` argument, so a
+#'   transparent or tinted `bg` warns for `.jpg`/`.jpeg`; use PNG or TIFF.
+#' @param embed_fonts Inline the vendored Source Sans 3 `.woff2` faces into SVG
+#'   output as `@font-face` data URIs, so the file renders in the right typeface
+#'   on a machine that does not have it installed. Off by default would leave
+#'   `font-family` naming a font the viewer must supply, with `textLength` already
+#'   baked in at today's metrics. Costs roughly 200 kB per SVG.
+#' @param create.dir Create `path` if it is missing? On by default so a fresh
+#'   checkout can write to `inst/plots/` without the directory existing first.
+#' @param ... Further arguments passed to [ggplot2::ggsave()].
+#'
+#' @return The path written, invisibly.
+#' @seealso [ojo_save_table()] for `gt` tables, [ojo_plot_dims()] for the same
+#'   dimensions as numbers, and [ojo_knitr_setup()] to make a knit chunk render
+#'   the same figure.
+#' @examples
+#' \dontrun{
+#' (ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point()) |>
+#'   ojo_save_plot("mtcars.png", size = "wide")
+#' }
+#' @export
+ojo_save_plot <- function(plot, filename,
+                          size = c("standard", "wide", "tall"),
+                          width = NULL, height = NULL,
+                          units = c("px", "in", "cm", "mm"),
+                          dpi = 192,
+                          scaling = 1,
+                          path = NULL,
+                          bg = TRUE,
+                          embed_fonts = TRUE,
+                          create.dir = TRUE,
+                          ...) {
+
+  if (is.character(plot)) {
+    rlang::abort(c(
+      "`plot` must be a plot, not a file name.",
+      i = paste0(
+        "ojo_save_plot() takes the plot first: ",
+        "`plot(x) |> ojo_save_plot(\"chart.png\")`."
+      ),
+      x = paste0("Got `plot = \"", plot[[1]], "\"`.")
+    ))
+  }
+
+  size <- match.arg(size)
+  units <- match.arg(units)
+  dpi <- normalise_dpi(dpi)
+  bg <- resolve_bg(bg)
+  warn_jpeg_background(filename, bg)
+
+  dims <- ojo_plot_dims(size, dpi = dpi, units = "px")
+  width_in <- if (is.null(width)) dims[["width"]] / dpi else to_inches(width, units, dpi)
+  height_in <- if (is.null(height)) dims[["height"]] / dpi else to_inches(height, units, dpi)
+
+  # A theme's plot.background paints over the device canvas, so asking the device
+  # for a transparent background is not enough on its own: the page has to go
+  # transparent too, or the PNG comes out RGBA and fully opaque.
+  if (identical(bg, "transparent")) plot <- set_plot_background_na(plot)
+
+  device <- image_device(filename, dpi = dpi, bg = bg, scaling = scaling,
+                         plot = plot, embed_fonts = embed_fonts)
+
+  out <- ggplot2::ggsave(
+    filename = filename,
+    plot = plot,
+    device = device,
+    path = path,
+    width = width_in,
+    height = height_in,
+    units = "in",
+    dpi = dpi,
+    bg = bg,
+    create.dir = create.dir,
+    ...
+  )
+
+  # ggsave() returns the path it wrote, with `path` already joined on, which is
+  # what tar_target(format = "file") needs to find the file.
+  invisible(out)
+}
+
+#' Dimensions of an OPI figure preset
+#'
+#' @description
+#' The pixel dimensions [ojo_save_plot()] writes for a preset, as numbers, so a
+#' Quarto chunk, a `knitr` figure or a layout calculation can ask for the same
+#' size instead of restating it. `ojo_plot_dims(size, dpi, units = "in")` is the
+#' same figure in inches, which is what the graphics devices want.
+#'
+#' @param size Figure size preset: `"standard"`, `"wide"` or `"tall"`.
+#' @param dpi Resolution in dots per inch. Presets are defined in pixels at 96
+#'   dpi and scale with this value.
+#' @param units `"px"` for output pixels, `"in"` for inches at `dpi`.
+#'
+#' @return A named numeric vector, `width` then `height`.
+#' @examples
+#' ojo_plot_dims("standard")
+#' ojo_plot_dims("standard", dpi = 96)
+#' ojo_plot_dims("wide", units = "in")
+#' @export
+ojo_plot_dims <- function(size = c("standard", "wide", "tall"),
+                          dpi = 192,
+                          units = c("px", "in")) {
+  size <- match.arg(size)
+  units <- match.arg(units)
+  dpi <- normalise_dpi(dpi)
+
+  pixels <- opi_plot_sizes[[size]] * (dpi / preset_dpi)
+  if (units == "in") pixels / dpi else pixels
+}
+
+#' Make knitr and Quarto chunks match `ojo_save_plot()`
+#'
+#' @description
+#' Sets the chunk options that make a knit figure identical to the corresponding
+#' [ojo_save_plot()] call: `ragg` as the device (so the vendored family renders),
+#' the same `dpi`, and `fig.width`/`fig.height` in inches derived from the preset.
+#' Without it, a stock chunk renders a 7x7 inch figure at 72 dpi -- a quarter of
+#' the pixels of the saved figure and a different type size relative to the
+#' canvas.
+#'
+#' Call it once in a setup chunk, before the first figure:
+#'
+#' ````markdown
+#' ```{r setup, include = FALSE}
+#' ojothemes::ojo_knitr_setup()
+#' ```
+#' ````
+#'
+#' @param size Figure size preset: `"standard"`, `"wide"` or `"tall"`.
+#' @param dpi Resolution in dots per inch, as in [ojo_save_plot()].
+#' @param dev Graphics device for the chunks. Must be a device that reads R's
+#'   font registry; the default is the one `ojo_save_plot()` uses for PNG.
+#'
+#' @return The chunk options set, invisibly, as a list.
+#' @seealso [ojo_plot_dims()]
+#' @examples
+#' \dontrun{
+#' ojo_knitr_setup()
+#' }
+#' @export
+ojo_knitr_setup <- function(size = c("standard", "wide", "tall"),
+                            dpi = 192,
+                            dev = "ragg_png") {
+  size <- match.arg(size)
+  dpi <- normalise_dpi(dpi)
+  inches <- ojo_plot_dims(size, dpi = dpi, units = "in")
+
+  options <- list(
+    dev = dev,
+    dpi = dpi,
+    # knitr multiplies dpi by fig.retina for "retina-ready" HTML output. The
+    # preset is already the physical size we want, so reset it or the figure
+    # comes out at double the intended pixel dimensions.
+    fig.retina = 1,
+    fig.width = unname(inches[["width"]]),
+    fig.height = unname(inches[["height"]])
+  )
+
+  # do.call, not !!!: knitr's set() collects ... positionally and does not
+  # support rlang's splicing.
+  do.call(knitr::opts_chunk$set, options)
+  invisible(options)
+}
+
+# OPI figure presets, in pixels at 96 dpi. Dividing by preset_dpi turns one into
+# inches, which is what the graphics device receives; dpi then decides how many
+# pixels that inch is worth, so 192 dpi doubles these exactly.
+opi_plot_sizes <- list(
+  standard = c(width = 700, height = 400),
+  wide = c(width = 1000, height = 400),
+  tall = c(width = 700, height = 500)
+)
+preset_dpi <- 96
+
+# ggplot2::ggsave() already maps "retina"/"print"/"screen" when parsing its own
+# dpi, but a device closure can be called directly and ragg wants a number. The
+# values match ggplot2's so the two paths cannot disagree.
+normalise_dpi <- function(dpi) {
+  if (is.numeric(dpi) && length(dpi) == 1L && !is.na(dpi)) return(dpi)
+
+  if (is.character(dpi) && length(dpi) == 1L) {
+    value <- c(screen = 72, print = 300, retina = 320)[dpi]
+    if (!is.na(value)) return(unname(value))
+  }
+
+  rlang::abort(c(
+    "`dpi` must be a single number.",
+    i = "Or one of \"screen\", \"print\" or \"retina\"."
+  ))
+}
+
+to_inches <- function(value, units, dpi) {
+  switch(units,
+         `in` = value,
+         cm = value / 2.54,
+         mm = value / 25.4,
+         px = value / dpi)
+}
+
+# TRUE means the page the theme paints, FALSE (or NA, which callers reach for
+# when they mean "no background") means transparent, and a colour means that
+# colour. The string "transparent" is what the devices understand, so everything
+# is normalised to a colour or that string here rather than at each device call.
+resolve_bg <- function(bg) {
+  if (length(bg) == 0L) return("white")
+
+  if (is.logical(bg)) {
+    if (all(is.na(bg))) return("transparent")
+    return(if (isTRUE(bg[[1]])) "white" else "transparent")
+  }
+
+  if (is.character(bg)) {
+    if (all(tolower(bg) %in% c("transparent", "na", "#ffffff00"))) return("transparent")
+    return(bg)
+  }
+
+  rlang::abort(c(
+    "`bg` must be `TRUE`, `FALSE`, `NA`, or a colour.",
+    i = "`TRUE` paints the white page the theme uses; `FALSE` gives a transparent PNG."
+  ))
+}
+
+# The theme's page colour, not the device's, and the panel's too: theme_bw(),
+# theme_minimal() and theme_grey() all paint an opaque panel, so clearing only
+# plot.background would hand back a transparent margin around an opaque data
+# rectangle. Grid lines and marks stay, which is what a reader expects from a
+# figure dropped onto a tinted page.
+set_plot_background_na <- function(plot) {
+  plot + ggplot2::theme(
+    plot.background = ggplot2::element_rect(fill = NA, colour = NA),
+    panel.background = ggplot2::element_rect(fill = NA, colour = NA)
+  )
+}
+
+# ragg ignores `background` for JPEG entirely (measured: white, a tint, NA and
+# "transparent" produce byte-identical files), and the format has no alpha channel
+# anyway. Staying silent would let a caller ship a transparent-requested figure as
+# an opaque one.
+warn_jpeg_background <- function(filename, bg) {
+  if (!tolower(tools::file_ext(filename)) %in% c("jpeg", "jpg")) return(invisible())
+  if (identical(bg, "white")) return(invisible())
+
+  rlang::warn(c(
+    if (identical(bg, "transparent")) {
+      "JPEG has no alpha channel, so a transparent background is not possible."
+    } else {
+      paste0("ragg ignores `background` for JPEG, so `bg = \"", bg, "\"` has no effect.")
+    },
+    i = "PNG and TIFF carry the background (and transparency); JPEG does not."
+  ))
+  invisible()
+}
+
+# ggsave() calls a function device as dev(filename, width, height, bg = ), and
+# injects units = "in" and res = dpi when the closure declares those names. The
+# dimensions arrive in inches, so ragg only has to be told the resolution.
+#
+# The enclosing background is `default_bg`, not `bg`: a formal default is
+# evaluated in the closure's own frame, so `bg = bg` would resolve to the promise
+# being evaluated and fail with "recursive default argument reference" whenever a
+# caller omits it.
+agg_device <- function(agg, dpi, default_bg, scaling) {
+  function(filename, width, height, bg = default_bg, units = "in", res = dpi, ...) {
+    agg(filename = filename,
+        width = width,
+        height = height,
+        units = units,
+        res = normalise_dpi(res),
+        background = bg,
+        scaling = scaling,
+        ...)
+  }
+}
+
+# svglite takes the faces as a list of font_face() rules, each carrying its own
+# data URI. Only the families the plot actually asks for are embedded, so a
+# two-family theme costs two payloads rather than every face we ship.
+svg_device <- function(plot, embed_fonts) {
+  function(filename, width, height, bg = "white", ...) {
+    web_fonts <- if (isTRUE(embed_fonts)) {
+      ss3_svg_web_fonts(plot)
+    } else {
+      NULL
+    }
+    svglite::svglite(file = filename,
+                     width = width,
+                     height = height,
+                     bg = bg,
+                     web_fonts = web_fonts,
+                     ...)
+  }
+}
+
+# The extension picks the device. ragg and svglite both read the font registry
+# ojothemes writes to in .onLoad(), so the typeface survives without being
+# installed.
+image_device <- function(filename, dpi, bg, scaling, plot = NULL, embed_fonts = TRUE) {
+  extension <- tolower(tools::file_ext(filename))
+
+  switch(
+    extension,
+    png = agg_device(ragg::agg_png, dpi, bg, scaling),
+    jpeg = ,
+    jpg = agg_device(ragg::agg_jpeg, dpi, bg, scaling),
+    tiff = ,
+    tif = agg_device(ragg::agg_tiff, dpi, bg, scaling),
+    svg = svg_device(plot, embed_fonts),
+    # Deliberately not wired up. R's PDF devices resolve fonts outside R's
+    # registry -- grDevices::pdf() through its own font database, cairo_pdf()
+    # through fontconfig, quartz() through CoreText -- so none of them can see
+    # the vendored Source Sans 3 that .onLoad() registers. pdf() fails outright
+    # on the unknown family; cairo_pdf() and quartz() write the file in a
+    # fallback sans. Getting PDF right means shipping the faces to the device
+    # (extrafont, or embedding the TTFs post-hoc), which is its own piece of
+    # work. Until then an error beats a file that quietly is not OPI type.
+    pdf = rlang::abort(c(
+      "Saving to PDF is not supported yet.",
+      i = paste0(
+        "No R PDF device reads the font registry ojothemes registers into: ",
+        "they resolve through their own font database, fontconfig or CoreText, ",
+        "so the vendored Source Sans 3 does not reach the file."
+      ),
+      i = paste0(
+        "Use PNG, JPEG or TIFF (`ragg`) or SVG (`svglite`), which all render it; ",
+        "SVG embeds the faces, so it travels."
+      )
+    )),
+    rlang::abort(c(
+      paste0("Can't save to \"", extension, "\" with ojo_save_plot()."),
+      i = "Supported extensions: png, jpeg, jpg, tiff, tif, svg."
+    ))
+  )
+}
+

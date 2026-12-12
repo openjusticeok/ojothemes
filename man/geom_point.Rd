@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_point}
 \alias{geom_point}
-\title{geom_point in the Open Justice Oklahoma style}
+\title{geom_point in the OK Policy style}
 \usage{
 geom_point(mapping = NULL, size = 3, ...)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_col}
 \alias{geom_col}
-\title{geom_col in the Open Justice Oklahoma style}
+\title{geom_col in the OK Policy style}
 \usage{
 geom_col(
   mapping = NULL,
@@ -33,6 +33,6 @@ A function will be called with a single argument, the plot data. The return valu
 \item{inherit.aes}{If FALSE, overrides the default aesthetics, rather than combining with them. This is most useful for helper functions that define both data and aesthetics and shouldn't inherit behaviour from the default plot specification, e.g. borders.}
 }
 \description{
-A custom version of the geom_col() geom that uses the OJO version of the ggproto object instead of the default
+A custom version of the geom_col() geom that uses \code{GeomColOPI}, a narrower version of the ggproto object, instead of the default
 (this makes the bars skinnier and nice looking consistently)
 }

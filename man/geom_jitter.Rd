@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_jitter}
 \alias{geom_jitter}
-\title{geom_jitter in the Open Justice Oklahoma style}
+\title{geom_jitter in the OK Policy style}
 \usage{
 geom_jitter(mapping = NULL, size = 3, ...)
 }

@@ -2,14 +2,14 @@
 % Please edit documentation in R/geoms.R
 \name{geom_path}
 \alias{geom_path}
-\title{geom_path in the Open Justice Oklahoma style}
+\title{geom_path in the OK Policy style}
 \usage{
-geom_path(mapping = NULL, size = 1, ...)
+geom_path(mapping = NULL, linewidth = 1, ...)
 }
 \arguments{
 \item{mapping}{mapping from ggplot2}
 
-\item{size}{line size}
+\item{linewidth}{line size}
 
 \item{...}{other arguments passed to \code{geom_path()}}
 }
