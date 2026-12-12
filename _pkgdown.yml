@@ -54,6 +54,8 @@ reference:
 - title: Saving plots
   contents:
   - ojo_save_plot
+  - ojo_plot_dims
+  - ojo_knitr_setup
 - title: Fonts
   desc: >
     The vendored Source Sans 3 faces, and where they live for typesetters that

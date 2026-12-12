@@ -95,6 +95,90 @@ ojo_save_plot <- function(plot, filename,
   invisible(out)
 }
 
+#' Dimensions of an OPI figure preset
+#'
+#' @description
+#' The pixel dimensions [ojo_save_plot()] writes for a preset, as numbers, so a
+#' Quarto chunk, a `knitr` figure or a layout calculation can ask for the same
+#' size instead of restating it. `ojo_plot_dims(size, dpi, units = "in")` is the
+#' same figure in inches, which is what the graphics devices want.
+#'
+#' @param size Figure size preset: `"standard"`, `"wide"` or `"tall"`.
+#' @param dpi Resolution in dots per inch. Presets are defined in pixels at 96
+#'   dpi and scale with this value.
+#' @param units `"px"` for output pixels, `"in"` for inches at `dpi`.
+#'
+#' @return A named numeric vector, `width` then `height`.
+#' @examples
+#' ojo_plot_dims("standard")
+#' ojo_plot_dims("standard", dpi = 96)
+#' ojo_plot_dims("wide", units = "in")
+#' @export
+ojo_plot_dims <- function(size = c("standard", "wide", "tall"),
+                          dpi = 192,
+                          units = c("px", "in")) {
+  size <- match.arg(size)
+  units <- match.arg(units)
+  dpi <- normalise_dpi(dpi)
+
+  pixels <- opi_plot_sizes[[size]] * (dpi / preset_dpi)
+  if (units == "in") pixels / dpi else pixels
+}
+
+#' Make knitr and Quarto chunks match `ojo_save_plot()`
+#'
+#' @description
+#' Sets the chunk options that make a knit figure identical to the corresponding
+#' [ojo_save_plot()] call: `ragg` as the device (so the vendored family renders),
+#' the same `dpi`, and `fig.width`/`fig.height` in inches derived from the preset.
+#' Without it, a stock chunk renders a 7x7 inch figure at 72 dpi -- a quarter of
+#' the pixels of the saved figure and a different type size relative to the
+#' canvas.
+#'
+#' Call it once in a setup chunk, before the first figure:
+#'
+#' ````markdown
+#' ```{r setup, include = FALSE}
+#' ojothemes::ojo_knitr_setup()
+#' ```
+#' ````
+#'
+#' @param size Figure size preset: `"standard"`, `"wide"` or `"tall"`.
+#' @param dpi Resolution in dots per inch, as in [ojo_save_plot()].
+#' @param dev Graphics device for the chunks. Must be a device that reads R's
+#'   font registry; the default is the one `ojo_save_plot()` uses for PNG.
+#'
+#' @return The chunk options set, invisibly, as a list.
+#' @seealso [ojo_plot_dims()]
+#' @examples
+#' \dontrun{
+#' ojo_knitr_setup()
+#' }
+#' @export
+ojo_knitr_setup <- function(size = c("standard", "wide", "tall"),
+                            dpi = 192,
+                            dev = "ragg_png") {
+  size <- match.arg(size)
+  dpi <- normalise_dpi(dpi)
+  inches <- ojo_plot_dims(size, dpi = dpi, units = "in")
+
+  options <- list(
+    dev = dev,
+    dpi = dpi,
+    # knitr multiplies dpi by fig.retina for "retina-ready" HTML output. The
+    # preset is already the physical size we want, so reset it or the figure
+    # comes out at double the intended pixel dimensions.
+    fig.retina = 1,
+    fig.width = unname(inches[["width"]]),
+    fig.height = unname(inches[["height"]])
+  )
+
+  # do.call, not !!!: knitr's set() collects ... positionally and does not
+  # support rlang's splicing.
+  do.call(knitr::opts_chunk$set, options)
+  invisible(options)
+}
+
 # OPI figure presets, in pixels at 96 dpi. Dividing by preset_dpi turns one into
 # inches, which is what the graphics device receives; dpi then decides how many
 # pixels that inch is worth, so 192 dpi doubles these exactly.
