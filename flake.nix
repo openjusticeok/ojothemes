@@ -37,6 +37,7 @@
             ggrepel
             knitr
             lubridate
+            png
             rmarkdown
             svglite
             testthat

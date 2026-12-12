@@ -14,7 +14,8 @@ ojo_save_plot(
   dpi = 192,
   scaling = 1,
   path = NULL,
-  bg = "white",
+  bg = TRUE,
+  embed_fonts = TRUE,
   create.dir = TRUE,
   ...
 )
@@ -24,31 +25,53 @@ ojo_save_plot(
 pipe; a character value here means the arguments were swapped.}
 
 \item{filename}{Output file name. The extension picks the device: \code{png},
-\code{jpeg}/\code{jpg}, \code{tiff}/\code{tif}, \code{svg} or \code{pdf}. SVG goes through \code{svglite},
-which is a suggested dependency; without it \code{ggplot2::ggsave()} stops with
-its own message asking for it.}
+\code{jpeg}/\code{jpg}, \code{tiff}/\code{tif}, \code{svg} or \code{pdf}. SVG goes through \code{svglite}.
+PDF goes through \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}}, which resolves fonts through
+fontconfig rather than R's registry, so the vendored Source Sans 3 has to be
+installed on the machine to keep the typeface; the call warns about this.
+PNG, JPEG and TIFF through \code{ragg} and SVG through \code{svglite} always render the
+vendored family.}
 
 \item{size}{Figure size preset: \code{"standard"} (700x400), \code{"wide"} (1000x400)
 or \code{"tall"} (700x500) pixels at 96 dpi. At the default \code{dpi = 192} they
 double to 1400x800, 2000x800 and 1400x1000, the 2x Retina output.}
 
 \item{width, height}{Explicit dimensions, which override the preset for that
-axis. Supplied in \code{units}.}
+axis. Supplied in \code{units}. Explicit \code{units = "px"} axes are absolute output
+pixels and do not scale with \code{dpi}, unlike the preset axes they replace.}
 
 \item{units}{Units for explicit \code{width}/\code{height}. The presets are always
 pixels at 96 dpi, so \code{units} never changes a preset.}
 
 \item{dpi}{Resolution in dots per inch. Presets scale with it: 96 gives the
-1x size, 192 (the default) the 2x size. \code{"screen"}, \code{"print"} and
-\code{"retina"} are accepted and mean 72, 300 and 320, as in \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}.}
+1x size, 192 (the default) the 2x size, and the PNG carries that value in
+its \code{pHYs} chunk so a document that honours it lays the figure out at the
+intended physical size. \code{"screen"}, \code{"print"} and \code{"retina"} are accepted and
+mean 72, 300 and 320, as in \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}.}
 
-\item{scaling}{Multiplier handed to \verb{ragg::agg_*()}. Pixel dimensions already
-scale with \code{dpi}, so this is only for extra supersampling.}
+\item{scaling}{Multiplier handed to \verb{ragg::agg_*()}, which scales rendered
+\strong{text and line weights} while the pixel dimensions stay as requested
+(they come from \code{dpi}). Useful to make type read larger at a fixed pixel
+size; it is not supersampling, and it changes the figure's proportions.}
 
 \item{path}{Directory to write into. When given, the return value is the
 joined path, not the bare \code{filename}.}
 
-\item{bg}{Background colour; \code{NA} gives a transparent PNG.}
+\item{bg}{Background: \code{TRUE} (the default) for the white page the theme
+paints, \code{FALSE} for a transparent PNG, or a colour to paint the canvas with.
+\code{FALSE} also clears the plot's \code{plot.background} \strong{and} \code{panel.background}
+for the save: a theme that paints an opaque page -- \code{theme_bw()},
+\code{theme_minimal()}, \code{theme_grey()} -- would otherwise cover the transparent
+canvas, and clearing only the page would leave an opaque data rectangle
+inside a transparent margin. \code{NA} is accepted as a synonym for \code{FALSE}.
+JPEG has no alpha channel and ragg ignores its \code{background} argument, so a
+transparent or tinted \code{bg} warns for \code{.jpg}/\code{.jpeg}; use PNG or TIFF.}
+
+\item{embed_fonts}{Inline the vendored Source Sans 3 \code{.woff2} faces into SVG
+output as \verb{@font-face} data URIs, so the file renders in the right typeface
+on a machine that does not have it installed. Off by default would leave
+\code{font-family} naming a font the viewer must supply, with \code{textLength} already
+baked in at today's metrics. Costs roughly 200 kB per SVG.}
 
 \item{create.dir}{Create \code{path} if it is missing? On by default so a fresh
 checkout can write to \verb{inst/plots/} without the directory existing first.}
@@ -60,9 +83,9 @@ The path written, invisibly.
 }
 \description{
 A pipe-first wrapper around \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} that knows the OPI figure
-sizes and sends PNG, JPEG and TIFF output through \code{ragg}, so the vendored
-Source Sans 3 family renders without being installed on the machine. It
-returns the path it wrote, which makes it a drop-in for a targets pipeline:
+sizes and sends raster output through \code{ragg}, so the vendored Source Sans 3
+family renders without being installed on the machine. It returns the path it
+wrote, which makes it a drop-in for a targets pipeline:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{tar_target(fig, plot_evictions(data) |> ojo_save_plot("inst/plots/x.png"),
            format = "file")
@@ -74,4 +97,8 @@ returns the path it wrote, which makes it a drop-in for a targets pipeline:
   ggplot2::geom_point()) |>
   ojo_save_plot("mtcars.png", size = "wide")
 }
+}
+\seealso{
+\code{\link[=ojo_plot_dims]{ojo_plot_dims()}} for the same dimensions as numbers, and
+\code{\link[=ojo_knitr_setup]{ojo_knitr_setup()}} to make a knit chunk render the same figure.
 }
