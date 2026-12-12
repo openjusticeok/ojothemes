@@ -129,12 +129,13 @@ test_that("a 1x table is half the pixels and says 96 dpi", {
   expect_equal(meta$dpi, 96, tolerance = 0.02)
 })
 
-test_that("PDF output goes through the browser and lands on disk", {
-  skip_if_no_browser()
+test_that("PDF is refused rather than sent through the browser", {
   dir <- local_table_dir()
-  ojo_save_table(demo_table(), "t.pdf", path = dir)
 
-  expect_gt(file.size(file.path(dir, "t.pdf")), 1000)
+  # the same deferral as ojo_save_plot(): a PDF that is not OPI type is worse
+  # than no PDF, so this refuses without needing a browser at all
+  expect_error(ojo_save_table(demo_table(), "t.pdf", path = dir), "not supported yet")
+  expect_false(file.exists(file.path(dir, "t.pdf")))
 })
 
 test_that("stamping records the resolution without touching the pixels", {
@@ -207,13 +208,6 @@ test_that("a raster table keeps its own background and names the format", {
     "A PNG table cannot carry transparency"
   )
   expect_true(file.exists(file.path(dir, "clear.png")))
-
-  # printToPDF composites onto opaque white too, so PDF gets the same treatment
-  expect_warning(
-    ojo_save_table(demo_table(), "clear.pdf", path = dir, bg = FALSE),
-    "A PDF table cannot carry transparency"
-  )
-  expect_true(file.exists(file.path(dir, "clear.pdf")))
 })
 
 test_that("a background colour reaches a PNG table", {

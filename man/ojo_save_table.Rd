@@ -23,14 +23,15 @@ it reads left to right in a pipe; a character value here means the arguments
 were swapped.}
 
 \item{filename}{Output file name. \code{html}/\code{htm} are written as they are;
-\code{png} and \code{pdf} go through \code{webshot2} and a headless Chromium, so those
-formats need the \code{webshot2} package and a browser. PNG output also needs the
-\code{png} package, which is what records the physical resolution in the file.}
+\code{png} goes through \code{webshot2} and a headless Chromium, so it needs the
+\code{webshot2} package and a browser, plus \code{png}, which is what records the
+physical resolution in the file. PDF is not supported yet and is refused
+with an error.}
 
 \item{path}{Directory to write into. Created when it is missing and
 \code{create.dir = TRUE}. The return value is the joined path.}
 
-\item{zoom}{Pixel multiplier for PNG/PDF output, passed to
+\item{zoom}{Pixel multiplier for PNG output, passed to
 \code{\link[webshot2:webshot]{webshot2::webshot()}}. \code{2} (the default) matches \code{\link[=ojo_save_plot]{ojo_save_plot()}}'s 2x
 default; a \code{width = "full"} table is 453 CSS pixels wide and lands at 906
 pixels.}
@@ -55,10 +56,10 @@ the same physical size as the 1x table.}
 (the default) for the table's own background, \code{FALSE} for a transparent one,
 or a colour. \code{FALSE} clears the table, heading, column-label and stub
 backgrounds (and the page background in a saved HTML file). Transparency
-reaches HTML but neither PNG nor PDF: \code{webshot2} renders both through
-Chromium, whose screenshot capture and PDF output have no alpha channel, so a
-transparent request for either format warns and writes the table's own
-background instead. A colour works for every format.}
+reaches HTML but not PNG: \code{webshot2} renders it through Chromium, whose
+screenshot capture has no alpha channel, so a transparent request for PNG
+warns and writes the table's own background instead. A colour works for
+every format.}
 
 \item{create.dir}{Create \code{path} if it is missing? \code{gtsave()} fails on a
 missing directory; this defaults to on so a fresh checkout can write to

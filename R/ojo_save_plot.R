@@ -14,12 +14,11 @@
 #' @param plot The plot to save. It comes first so it reads left to right in a
 #'   pipe; a character value here means the arguments were swapped.
 #' @param filename Output file name. The extension picks the device: `png`,
-#'   `jpeg`/`jpg`, `tiff`/`tif`, `svg` or `pdf`. SVG goes through `svglite`.
-#'   PDF goes through [grDevices::cairo_pdf()], which resolves fonts through
-#'   fontconfig rather than R's registry, so the vendored Source Sans 3 has to be
-#'   installed on the machine to keep the typeface; the call warns about this.
-#'   PNG, JPEG and TIFF through `ragg` and SVG through `svglite` always render the
-#'   vendored family.
+#'   `jpeg`/`jpg`, `tiff`/`tif` or `svg`. PNG, JPEG and TIFF go through `ragg`
+#'   and SVG through `svglite`; all four read the font registry `.onLoad()`
+#'   writes to, so the vendored family renders without being installed. PDF is
+#'   not supported yet -- see `image_device()` for why -- and is refused with an
+#'   error rather than written in a fallback face.
 #' @param size Figure size preset: `"standard"` (700x400), `"wide"` (1000x400)
 #'   or `"tall"` (700x500) pixels at 96 dpi. At the default `dpi = 192` they
 #'   double to 1400x800, 2000x800 and 1400x1000, the 2x Retina output.
@@ -322,16 +321,6 @@ agg_device <- function(agg, dpi, default_bg, scaling) {
   }
 }
 
-# cairo_pdf() has no units/res arguments: it takes inches. Declaring them in the
-# closure would make ggsave() pass values it cannot use, so only the arguments
-# ggsave() always supplies are declared.
-cairo_device <- function() {
-  function(filename, width, height, bg = "white", ...) {
-    grDevices::cairo_pdf(file = filename, width = width, height = height,
-                         bg = bg, ...)
-  }
-}
-
 # svglite takes the faces as a list of font_face() rules, each carrying its own
 # data URI. Only the families the plot actually asks for are embedded, so a
 # two-family theme costs two payloads rather than every face we ship.
@@ -352,10 +341,8 @@ svg_device <- function(plot, embed_fonts) {
 }
 
 # The extension picks the device. ragg and svglite both read the font registry
-# ojothemes writes to in .onLoad(), so the typeface survives. cairo_pdf() reads
-# fontconfig instead, which is a different registry: it renders UTF-8 correctly
-# and falls back to a system sans rather than failing, so PDF is the one format
-# that needs Source Sans 3 installed on the machine to keep the face.
+# ojothemes writes to in .onLoad(), so the typeface survives without being
+# installed.
 image_device <- function(filename, dpi, bg, scaling, plot = NULL, embed_fonts = TRUE) {
   extension <- tolower(tools::file_ext(filename))
 
@@ -367,42 +354,30 @@ image_device <- function(filename, dpi, bg, scaling, plot = NULL, embed_fonts = 
     tiff = ,
     tif = agg_device(ragg::agg_tiff, dpi, bg, scaling),
     svg = svg_device(plot, embed_fonts),
-    pdf = pdf_device(),
+    # Deliberately not wired up. R's PDF devices resolve fonts outside R's
+    # registry -- grDevices::pdf() through its own font database, cairo_pdf()
+    # through fontconfig, quartz() through CoreText -- so none of them can see
+    # the vendored Source Sans 3 that .onLoad() registers. pdf() fails outright
+    # on the unknown family; cairo_pdf() and quartz() write the file in a
+    # fallback sans. Getting PDF right means shipping the faces to the device
+    # (extrafont, or embedding the TTFs post-hoc), which is its own piece of
+    # work. Until then an error beats a file that quietly is not OPI type.
+    pdf = rlang::abort(c(
+      "Saving to PDF is not supported yet.",
+      i = paste0(
+        "No R PDF device reads the font registry ojothemes registers into: ",
+        "they resolve through their own font database, fontconfig or CoreText, ",
+        "so the vendored Source Sans 3 does not reach the file."
+      ),
+      i = paste0(
+        "Use PNG, JPEG or TIFF (`ragg`) or SVG (`svglite`), which all render it; ",
+        "SVG embeds the faces, so it travels."
+      )
+    )),
     rlang::abort(c(
       paste0("Can't save to \"", extension, "\" with ojo_save_plot()."),
-      i = "Supported extensions: png, jpeg, jpg, tiff, tif, svg, pdf."
+      i = "Supported extensions: png, jpeg, jpg, tiff, tif, svg."
     ))
   )
 }
 
-# The PDF device. cairo_pdf() resolves fonts through fontconfig, a different
-# registry from the one .onLoad() writes to, so the vendored family has to be
-# installed on the machine to survive into the file. It is still the right device:
-# grDevices::pdf() cannot resolve the family at all and fails outright on it, where
-# cairo_pdf() renders UTF-8 and falls back to a system sans. The capability flag is
-# an argument so the abort path can be tested on a build that has cairo.
-pdf_device <- function(cairo = isTRUE(capabilities("cairo"))) {
-  if (!cairo) {
-    rlang::abort(c(
-      "Saving to PDF needs a PDF device this build of R lacks.",
-      i = "cairo is not available, and grDevices::pdf() cannot resolve the vendored family.",
-      i = "Use PNG (`ragg`), which renders the vendored family without either."
-    ))
-  }
-
-  rlang::warn(c(
-    "Saving to PDF: `cairo_pdf()` resolves fonts through fontconfig.",
-    i = paste0(
-      "The vendored Source Sans 3 is registered with systemfonts, which ",
-      "cairo does not read, so the PDF embeds a system sans instead unless ",
-      "the family is installed."
-    ),
-    i = paste0(
-      "Point the OS at ",
-      if (nzchar(ojo_font_dir())) ojo_font_dir() else "inst/fonts/",
-      " (or install the family) to keep the typeface. ",
-      "PNG/JPEG/TIFF via ragg and SVG via svglite do render the vendored family."
-    )
-  ))
-  cairo_device()
-}

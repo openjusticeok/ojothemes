@@ -161,10 +161,11 @@ A few things worth knowing:
     plot's own background, which otherwise covers the transparent canvas.
   * **Formats.** PNG, JPEG and TIFF go through `ragg`; SVG through `svglite`,
     with the vendored faces embedded by default (`embed_fonts = TRUE`) so the
-    file looks the same on a machine that does not have Source Sans 3; PDF
-    through `cairo_pdf()`. cairo resolves fonts through fontconfig rather than
-    R's registry, so PDF is the one format where the family has to be installed
-    to keep the typeface, and the call warns when that applies.
+    file looks the same on a machine that does not have Source Sans 3. PDF is
+    not supported yet: no R PDF device reads the font registry ojothemes
+    registers into, so a PDF would come out in a fallback face, and both save
+    functions refuse `.pdf` rather than write one. Use SVG where a vector format
+    is wanted -- it is the one that travels with the typeface intact.
   * **Tables.** `ojo_save_table()` fills in what `gt::gtsave()` leaves out: it
     creates missing directories, sizes the browser viewport from the table's own
     `width` preset, and stamps the 2x resolution into the PNG, because Chromium

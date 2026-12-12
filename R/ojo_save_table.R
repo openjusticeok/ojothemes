@@ -18,12 +18,13 @@
 #'   it reads left to right in a pipe; a character value here means the arguments
 #'   were swapped.
 #' @param filename Output file name. `html`/`htm` are written as they are;
-#'   `png` and `pdf` go through `webshot2` and a headless Chromium, so those
-#'   formats need the `webshot2` package and a browser. PNG output also needs the
-#'   `png` package, which is what records the physical resolution in the file.
+#'   `png` goes through `webshot2` and a headless Chromium, so it needs the
+#'   `webshot2` package and a browser, plus `png`, which is what records the
+#'   physical resolution in the file. PDF is not supported yet and is refused
+#'   with an error.
 #' @param path Directory to write into. Created when it is missing and
 #'   `create.dir = TRUE`. The return value is the joined path.
-#' @param zoom Pixel multiplier for PNG/PDF output, passed to
+#' @param zoom Pixel multiplier for PNG output, passed to
 #'   [webshot2::webshot()]. `2` (the default) matches [ojo_save_plot()]'s 2x
 #'   default; a `width = "full"` table is 453 CSS pixels wide and lands at 906
 #'   pixels.
@@ -44,10 +45,10 @@
 #'   (the default) for the table's own background, `FALSE` for a transparent one,
 #'   or a colour. `FALSE` clears the table, heading, column-label and stub
 #'   backgrounds (and the page background in a saved HTML file). Transparency
-#'   reaches HTML but neither PNG nor PDF: `webshot2` renders both through
-#'   Chromium, whose screenshot capture and PDF output have no alpha channel, so a
-#'   transparent request for either format warns and writes the table's own
-#'   background instead. A colour works for every format.
+#'   reaches HTML but not PNG: `webshot2` renders it through Chromium, whose
+#'   screenshot capture has no alpha channel, so a transparent request for PNG
+#'   warns and writes the table's own background instead. A colour works for
+#'   every format.
 #' @param create.dir Create `path` if it is missing? `gtsave()` fails on a
 #'   missing directory; this defaults to on so a fresh checkout can write to
 #'   `inst/tables/`.
@@ -94,7 +95,21 @@ ojo_save_table <- function(table, filename,
   if (!nzchar(extension)) {
     rlang::abort(c(
       "`filename` needs an extension.",
-      i = "Supported: html, htm, png, pdf."
+      i = "Supported: html, htm, png."
+    ))
+  }
+
+  # Deferred for the same reason ojo_save_plot() defers it: a PDF that does not
+  # carry the vendored faces is worse than no PDF, and Chromium's print path is a
+  # separate thing to get right. Refuse rather than write one.
+  if (identical(extension, "pdf")) {
+    rlang::abort(c(
+      "Saving a table to PDF is not supported yet.",
+      i = "Supported formats: html, htm, png.",
+      i = paste0(
+        "A PNG carries the table's width and its physical resolution, which is ",
+        "what a document needs; HTML is self-contained with the faces embedded."
+      )
     ))
   }
 
@@ -120,7 +135,7 @@ ojo_save_table <- function(table, filename,
   # The raster arguments belong to webshot2 and travel through gtsave()'s `...`;
   # gtsave() hands `...` to htmltools::save_html() for HTML, which insists on an
   # empty dots, so they are only added for the formats that render.
-  if (extension %in% c("png", "pdf")) {
+  if (extension == "png") {
     args$zoom <- zoom
     args$expand <- if (is.null(expand)) default_expand(table) else expand
     args$vwidth <- if (is.null(vwidth)) table_viewport(table) else vwidth
@@ -142,13 +157,13 @@ ojo_save_table <- function(table, filename,
 apply_table_background <- function(table, colour, extension) {
   if (identical(colour, "white")) return(table)
 
-  if (identical(colour, "transparent") && extension %in% c("png", "pdf")) {
+  if (identical(colour, "transparent") && extension == "png") {
     target <- toupper(extension)
     rlang::warn(c(
       paste0("A ", target, " table cannot carry transparency."),
       i = paste0(
-        "webshot2 screenshots through Chromium, whose capture -- and whose PDF ",
-        "output -- has no alpha channel, so the file keeps the table's own background."
+        "webshot2 screenshots through Chromium, whose capture has no alpha ",
+        "channel, so the file keeps the table's own background."
       ),
       i = paste0(
         "Transparency does reach a saved HTML table; use `bg = \"#FFFFFF\"` to be ",

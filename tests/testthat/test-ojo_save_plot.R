@@ -4,17 +4,6 @@ demo_save_plot <- function() {
   ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
 }
 
-# cairo_pdf() resolves fonts through fontconfig rather than R's registry, and says
-# so. One helper so a new PDF test cannot assert wording that drifts from the
-# warning in ojo_save_plot().
-pdf_warning_pattern <- function() {
-  "fontconfig"
-}
-
-has_pdf_device <- function() {
-  isTRUE(capabilities("cairo"))
-}
-
 # helper-png.R holds the shared reader: png_dimensions() for a bare IHDR read and
 # png_meta() for dimensions plus the pHYs resolution.
 png_dimensions <- function(path) {
@@ -109,13 +98,17 @@ test_that("a swapped argument fails with a pointer in the right direction", {
   )
 })
 
-test_that("PDF falls back with a warning that names the mechanism", {
-  skip_if_not(has_pdf_device(), "no PDF device on this build")
+test_that("PDF is refused rather than written in a fallback face", {
   dir <- local_plot_dir()
   out <- file.path(dir, "plot.pdf")
 
-  expect_warning(ojo_save_plot(demo_save_plot(), out), pdf_warning_pattern())
-  expect_true(file.exists(out))
+  # no R PDF device reads the registry .onLoad() writes to, so every one of them
+  # would silently drop the vendored family
+  expect_error(ojo_save_plot(demo_save_plot(), out), "not supported yet")
+  expect_error(ojo_save_plot(demo_save_plot(), out), "font registry")
+
+  # nothing half-written is left behind for a caller to ship by mistake
+  expect_false(file.exists(out))
 })
 
 test_that("the device closure works when bg is not forwarded", {
@@ -212,21 +205,17 @@ test_that("a colour is passed through to the canvas", {
 })
 
 
-test_that("PDF output renders UTF-8 text instead of failing on it", {
-  skip_if_not(has_pdf_device(), "no PDF device on this build")
+test_that("the PDF refusal names the formats that do work", {
   dir <- local_plot_dir()
-  out <- file.path(dir, "chart.pdf")
   plot <- demo_save_plot() +
     ggplot2::labs(title = "Evictions — café, ø, ü") +
     theme_opi()
 
-  # cairo cannot see the vendored faces -- it goes through fontconfig, not R's
-  # registry -- and says so. What it must not do is fail, which is what pdf() did
-  # on an unregistered family.
-  expect_warning(ojo_save_plot(plot, out), pdf_warning_pattern())
-
-  expect_true(file.exists(out))
-  expect_gt(file.size(out), 1000)
+  err <- rlang::catch_cnd(ojo_save_plot(plot, file.path(dir, "chart.pdf")))
+  expect_s3_class(err, "rlang_error")
+  bullets <- paste(conditionMessage(err), collapse = " ")
+  expect_match(bullets, "png|SVG", ignore.case = TRUE)
+  expect_false(file.exists(file.path(dir, "chart.pdf")))
 })
 
 test_that("SVG embeds the faces it names, and can be told not to", {
@@ -344,16 +333,6 @@ test_that("a transparent request on JPEG warns instead of lying", {
                   size = "standard", dpi = 96)
   )
   expect_true(file.exists(file.path(dir, "plain.jpg")))
-})
-
-test_that("the PDF device follows what the build can actually do", {
-  # cairo is the only PDF device ojo_save_plot() routes to, and it names the
-  # registry it reads rather than R's
-  expect_warning(device <- pdf_device(cairo = TRUE), "fontconfig")
-  expect_true(is.function(device))
-
-  # no PDF device at all: say so and point at the format that always works
-  expect_error(pdf_device(cairo = FALSE), "needs a PDF device")
 })
 
 test_that("the theme draws with the canonical family name", {

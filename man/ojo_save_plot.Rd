@@ -25,12 +25,11 @@ ojo_save_plot(
 pipe; a character value here means the arguments were swapped.}
 
 \item{filename}{Output file name. The extension picks the device: \code{png},
-\code{jpeg}/\code{jpg}, \code{tiff}/\code{tif}, \code{svg} or \code{pdf}. SVG goes through \code{svglite}.
-PDF goes through \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}}, which resolves fonts through
-fontconfig rather than R's registry, so the vendored Source Sans 3 has to be
-installed on the machine to keep the typeface; the call warns about this.
-PNG, JPEG and TIFF through \code{ragg} and SVG through \code{svglite} always render the
-vendored family.}
+\code{jpeg}/\code{jpg}, \code{tiff}/\code{tif} or \code{svg}. PNG, JPEG and TIFF go through \code{ragg}
+and SVG through \code{svglite}; all four read the font registry \code{.onLoad()}
+writes to, so the vendored family renders without being installed. PDF is
+not supported yet -- see \code{image_device()} for why -- and is refused with an
+error rather than written in a fallback face.}
 
 \item{size}{Figure size preset: \code{"standard"} (700x400), \code{"wide"} (1000x400)
 or \code{"tall"} (700x500) pixels at 96 dpi. At the default \code{dpi = 192} they
